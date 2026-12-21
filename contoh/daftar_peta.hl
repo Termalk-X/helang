@@ -1,0 +1,17 @@
+# Daftar dan peta
+sys.var(d_angka, [5, 3, 8, 1])
+sys.push($angka, 9)
+sys.stdout($angka, "panjang:", sys.len($angka))
+
+sys.var(a_total)
+sys.for(sys.var(a_i); $i < sys.len($angka); i++) -> {
+  total += $angka[$i]
+}
+sys.stdout("total =", $total)
+
+sys.var(p_umur, {"Amba": 17, "Budi": 20})
+umur["Citra"] = 15
+sys.stdout($umur)
+sys.stdout(sys.keys($umur))
+sys.stdout("Budi:", $umur["Budi"])
+sys.stdout(sys.join(sys.split("belajar helang dua", " "), "-"))

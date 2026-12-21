@@ -1,0 +1,13 @@
+# Input: sys.var(t_name) membuat variabel teks kosong
+sys.var(t_name)
+sys.var(a_umur)
+sys.stdin("Masukkan nama: " -> $name)
+sys.stdin("Umur: " -> $umur)
+
+sys.if($umur >= 17) -> {
+  sys.stdout("Halo", $name, "- sudah boleh buat KTP")
+} sys.elif($umur >= 13) -> {
+  sys.stdout("Halo", $name, "- remaja")
+} sys.else -> {
+  sys.stdout("Halo", $name, "- masih kecil")
+}

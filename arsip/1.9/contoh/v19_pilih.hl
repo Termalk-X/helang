@@ -1,0 +1,23 @@
+pakai sys.
+
+~~ 1.9: pilih ... ketika ... maka ... lain (subjek dievaluasi sekali)
+sys.const("a_dua", 1 + 1).
+sys.const("a_tiga", @a_dua + 1).
+
+rumus hari(a_n) ::
+  pilih a_n
+    ketika 1 maka "Senin"
+    ketika @a_dua maka "Selasa"
+    ketika @a_tiga maka "Rabu"
+    lain "hari lain".
+
+rumus warna(t_k) ::
+  pilih t_k
+    ketika "merah" maka "stop"
+    ketika "hijau" maka "jalan"
+    lain "hati-hati".
+
+sys.stdout(hari(@a_dua)).
+sys.stdout(hari(@a_tiga + @a_dua)).
+sys.stdout(warna("hijau")).
+sys.stdout(warna("biru")).

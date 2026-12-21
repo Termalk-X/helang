@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>HeLang 2.0 Compiler</title>
+<style>
+:root{--fs:14px;--lh:20px;--bg:#1e1f29;--bar:#2a2c3b;--bar2:#232533;--fg:#d8dce8;--dim:#6b7089;--acc:#8ab4ff;--run:#4cd37b}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100%}
+header{display:flex;align-items:center;gap:6px;background:var(--bar);padding:0 6px;height:48px;flex:none}
+header .t{flex:1;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .t small{color:var(--dim);font-weight:400;margin-left:6px}
+.ib{background:none;border:0;color:var(--fg);font-size:20px;width:42px;height:42px;border-radius:50%;cursor:pointer}
+.ib:active{background:#ffffff1a}.run{color:var(--run);font-size:22px}
+#pos{margin-left:auto;padding-right:12px;font-size:12px;color:var(--dim);align-self:center}
+#tabs{display:flex;background:var(--bar2);height:34px;flex:none;border-bottom:1px solid #00000040}
+.tab{padding:0 14px;display:flex;align-items:center;gap:8px;font-size:13px;border-bottom:2px solid var(--acc);color:#fff;background:var(--bg)}
+.tab i{width:7px;height:7px;border-radius:50%;background:#f0b75e;display:none}.tab.mod i{display:block}
+#ed{flex:1;display:flex;min-height:0;position:relative}
+#gut{flex:none;width:44px;background:var(--bar2);color:var(--dim);font:var(--fs)/var(--lh) Consolas,"Roboto Mono",monospace;text-align:right;padding:8px 8px 8px 0;overflow:hidden;white-space:pre;user-select:none}
+#gut .e{color:#ff6b6b;font-weight:700}
+#wrap{flex:1;position:relative;overflow:hidden}
+#hl,#code{position:absolute;inset:0;margin:0;padding:8px 12px;font:var(--fs)/var(--lh) Consolas,"Roboto Mono",monospace;white-space:pre;tab-size:2;border:0;overflow:auto;letter-spacing:0}
+#hl{pointer-events:none;color:var(--fg);overflow:hidden}
+#code{background:transparent;color:transparent;caret-color:var(--caret,#fff);resize:none;outline:none;-webkit-text-fill-color:transparent}
+#code::selection{background:#4a5a9a99;-webkit-text-fill-color:transparent}
+.c{color:#6b7089;font-style:italic}.s{color:#9be28a}.k{color:#c792ea}.n{color:#f78c6c}.b{color:#ffcb6b}.f{color:#82aaff}.o{color:#89ddff}.v{color:#e6e9f5}.l{color:#ff9ac1}
+#keys{display:flex;overflow-x:auto;background:var(--bar);flex:none;height:42px;scrollbar-width:none}
+#keys button{flex:none;min-width:44px;background:none;border:0;color:var(--fg);font:600 15px Consolas,monospace;padding:0 10px}
+#keys button:active{background:#ffffff22}
+#con{flex:none;height:34%;display:flex;flex-direction:column;background:#161720;border-top:2px solid var(--acc)}
+#con.min{height:36px}
+#ch{display:flex;align-items:center;background:var(--bar);height:36px;flex:none;font-size:13px;padding-left:10px;gap:14px}
+#ch b{color:var(--acc)}#ch span{color:var(--dim);flex:1}
+#out{flex:1;margin:0;padding:8px 12px;overflow:auto;font:13px/1.5 Consolas,monospace;white-space:pre-wrap}
+#inp{display:none;flex:none;padding:6px 12px}
+#inp textarea{width:100%;background:#0f1017;color:var(--fg);border:1px solid #333650;border-radius:4px;font:13px Consolas,monospace;padding:6px}
+.er{color:#ff6b6b}.ok{color:var(--run)}
+#menu{position:fixed;top:48px;right:6px;background:var(--bar);border-radius:6px;box-shadow:0 6px 24px #000a;display:none;z-index:9;min-width:200px;padding:4px 0}
+#menu a,#menu div{display:block;padding:11px 16px;color:var(--fg);font-size:14px;text-decoration:none;cursor:pointer}
+#menu a:active,#menu div:active{background:#ffffff1a}#menu hr{border:0;border-top:1px solid #ffffff1a;margin:4px 0}
+html.light{--bg:#fafafa;--bar:#e3e6ee;--bar2:#eceff5;--fg:#24292f;--dim:#6e7781;--acc:#0b6bcb;--run:#1a7f37;--caret:#000}
+html.light .tab{color:#000}html.light #con{background:#fff}html.light #out{color:#24292f}
+html.light #inp textarea{background:#fff;color:#24292f;border-color:#ccc}
+html.light .c{color:#6e7781}html.light .s{color:#0a6b2d}html.light .k{color:#8250df}html.light .n{color:#b35900}html.light .b{color:#a35b00}html.light .f{color:#0550ae}html.light .o{color:#0a7e8c}html.light .v{color:#24292f}html.light .l{color:#bf3989}
+html.light .er{color:#cf222e}html.light .ok{color:#1a7f37}
+</style></head><body>
+<div id="app">
+<header>
+ <button class="ib" onclick="location.href='../index.html'" title="Dokumentasi">&#9776;</button>
+ <div class="t">main.hl<small>HeLang 2.0</small></div>
+ <button class="ib run" onclick="go()" title="Jalankan (Ctrl+Enter)">&#9654;</button>
+ <button class="ib" onclick="tm(event)">&#8942;</button>
+</header>
+<div id="menu">
+ <div onclick="ld(0)">Contoh: Variabel dan while</div><div onclick="ld(1)">Contoh: Input dan if/elif/else</div><div onclick="ld(2)">Contoh: for (FizzBuzz)</div><div onclick="ld(3)">Contoh: Fungsi dan rekursi</div><div onclick="ld(4)">Contoh: Daftar dan peta</div><div onclick="ld(5)">Contoh: break dan continue</div><hr><div onclick="ld(6)">Error HE301</div><div onclick="ld(7)">Error HE203</div><div onclick="ld(8)">Error HE105</div><div onclick="ld(9)">Error dengan jejak</div><hr><div onclick="tinp()">Input (sys.stdin)</div><div onclick="tema()">Ganti tema (gelap/terang)</div><div onclick="fs(1)">Perbesar huruf</div><div onclick="fs(-1)">Perkecil huruf</div><div onclick="dl2()">Unduh main.hl</div><div onclick="document.getElementById('fl').click()">Buka file .hl</div><div onclick="clr()">Kosongkan editor</div><a href="../index.html">Dokumentasi</a>
+</div>
+<input type="file" id="fl" accept=".hl,.txt" style="display:none">
+<div id="tabs"><div class="tab" id="tab">main.hl<i></i></div><span id="pos">Ln 1, Kol 1</span></div>
+<div id="ed"><div id="gut"></div><div id="wrap"><pre id="hl"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div></div>
+<div id="keys"></div>
+<div id="con"><div id="ch" onclick="document.getElementById('con').classList.toggle('min')"><b>Console</b><span id="stat">siap</span><span style="flex:none;padding-right:12px">&#8597;</span></div>
+ <div id="inp"><textarea id="inptxt" rows="2" placeholder="Input untuk sys.stdin(), satu baris per panggilan"></textarea></div>
+ <pre id="out"></pre></div>
+</div>
+<script>
+const EX=["# HeLang 2.0: semua lewat modul sys\nsys.var(t_name, \"Amba\")\nsys.stdout(\"Halo,\", $name)\n\nsys.var(a_i, 1)\nsys.while($i <= 3) -> {\n  sys.stdout(\"i =\", $i)\n  i++\n}\n", "# Input: sys.var(t_name) membuat variabel teks kosong\nsys.var(t_name)\nsys.var(a_umur)\nsys.stdin(\"Masukkan nama: \" -> $name)\nsys.stdin(\"Umur: \" -> $umur)\n\nsys.if($umur >= 17) -> {\n  sys.stdout(\"Halo\", $name, \"- sudah boleh buat KTP\")\n} sys.elif($umur >= 13) -> {\n  sys.stdout(\"Halo\", $name, \"- remaja\")\n} sys.else -> {\n  sys.stdout(\"Halo\", $name, \"- masih kecil\")\n}\n", "# FizzBuzz dengan sys.for\nsys.for(sys.var(a_i, 1); $i <= 15; i++) -> {\n  sys.if($i % 15 == 0) -> {\n    sys.stdout(\"FizzBuzz\")\n  } sys.elif($i % 5 == 0) -> {\n    sys.stdout(\"Buzz\")\n  } sys.elif($i % 3 == 0) -> {\n    sys.stdout(\"Fizz\")\n  } sys.else -> {\n    sys.stdout($i)\n  }\n}\n", "# Fungsi dan rekursi\nsys.func(sapa(t_nama) -> {\n  sys.var(t_pesan, sys.stdout(\"Halo,\", $nama))\n  sys.return $pesan\n})\n\nsys.func(fakt(a_n) -> {\n  sys.if($n <= 1) -> {\n    sys.return 1\n  }\n  sys.return $n * fakt($n - 1)\n})\n\nsys.func(fib(a_n) -> {\n  sys.if($n < 2) -> { sys.return $n }\n  sys.return fib($n - 1) + fib($n - 2)\n})\n\nsapa(\"Amba\")\nsys.stdout(\"5! =\", fakt(5))\nsys.stdout(\"fib(15) =\", fib(15))\n", "# Daftar dan peta\nsys.var(d_angka, [5, 3, 8, 1])\nsys.push($angka, 9)\nsys.stdout($angka, \"panjang:\", sys.len($angka))\n\nsys.var(a_total)\nsys.for(sys.var(a_i); $i < sys.len($angka); i++) -> {\n  total += $angka[$i]\n}\nsys.stdout(\"total =\", $total)\n\nsys.var(p_umur, {\"Amba\": 17, \"Budi\": 20})\numur[\"Citra\"] = 15\nsys.stdout($umur)\nsys.stdout(sys.keys($umur))\nsys.stdout(\"Budi:\", $umur[\"Budi\"])\nsys.stdout(sys.join(sys.split(\"belajar helang dua\", \" \"), \"-\"))\n", "# break dan continue\nsys.var(a_i, 0)\nsys.while(true) -> {\n  i++\n  sys.if($i == 3) -> { sys.continue }\n  sys.if($i > 6) -> { sys.break }\n  sys.stdout(\"i =\", $i)\n}\n", "# Error HE301: tipe variabel dikunci oleh awalan\nsys.var(a_umur, 17)\numur = \"tujuh belas\"\n", "# Error HE203: variabel belum dideklarasikan\nsys.stdout($belum)\n", "# Error HE105: sintaks 1.x sudah tidak berlaku\npakai sys.\nsys.stdout(\"Halo\")\n", "# Error dalam fungsi: lihat jejak pemanggilan\nsys.func(bagi(a_x, a_y) -> {\n  sys.return $x / $y\n})\nsys.func(hitung(a_n) -> {\n  sys.return bagi($n, 0)\n})\nsys.stdout(hitung(10))\n"];
+const EXIN={"1": "Budi\n17"};
+const $=id=>document.getElementById(id);
+const code=$('code'),hl=$('hl'),gut=$('gut');
+let errLine=0;
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+const RE=/(#[^\n]*)|("(?:\\.|[^"\\\n])*"?)|(\$[A-Za-z_]\w*)|\bsys\.(if|elif|else|for|while|func|return|break|continue|var)\b|\bsys\.([a-z]\w*)|\b(true|false|benar|salah)\b|\b(\d+(?:\.\d+)?)\b|(->|==|!=|<=|>=|&&|\|\||\+\+|--|[+\-*\/%<>=!])|\b([atldp]_[A-Za-z]\w*)\b|\b([A-Za-z_]\w*)(?=\()/g;
+function highlight(t){
+ let r='',last=0,m;RE.lastIndex=0;
+ while((m=RE.exec(t))){
+  r+=esc(t.slice(last,m.index));
+  const cls=m[1]?'c':m[2]?'s':m[3]?'l':m[4]?'k':m[5]?'f':m[6]?'b':m[7]?'n':m[8]?'o':m[9]?'l':'f';
+  r+='<span class="'+cls+'">'+esc(m[0])+'</span>';last=RE.lastIndex;if(m[0]==='')RE.lastIndex++}
+ return r+esc(t.slice(last))+'\n'}
+function refresh(){
+ const t=code.value;hl.innerHTML=highlight(t);
+ const n=t.split('\n').length;let g='';for(let i=1;i<=n;i++)g+=(i===errLine?'<span class="e">'+i+'</span>':i)+'\n';gut.innerHTML=g;sync()}
+function sync(){hl.scrollTop=code.scrollTop;hl.scrollLeft=code.scrollLeft;gut.scrollTop=code.scrollTop}
+function save(){localStorage.setItem('helang20_src',code.value)}
+code.addEventListener('input',()=>{errLine=0;$('tab').classList.add('mod');refresh();save()});
+code.addEventListener('scroll',sync);
+code.addEventListener('keydown',e=>{
+ if(e.key==='Tab'){e.preventDefault();ins('  ')}
+ else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();go()}
+ else if(e.key==='Enter'){const v=code.value,p=code.selectionStart,ls=v.lastIndexOf('\n',p-1)+1;const ind=(v.slice(ls,p).match(/^\s*/)||[''])[0];e.preventDefault();ins('\n'+ind+(v[p-1]==='{'?'  ':''))}
+ else if(e.key==='('||e.key==='"'){const pair=e.key==='('?')':'"';const a=code.selectionStart,b=code.selectionEnd;e.preventDefault();code.setRangeText(e.key+code.value.slice(a,b)+pair,a,b,'preserve');code.selectionStart=code.selectionEnd=a+1+(b-a);code.dispatchEvent(new Event('input'))}
+});
+function ins(s,back){const a=code.selectionStart,b=code.selectionEnd;code.setRangeText(s,a,b,'end');if(back){code.selectionStart=code.selectionEnd=code.selectionStart-back}code.dispatchEvent(new Event('input'));code.focus()}
+const KEYS=[["&#8677;", "  "], ["sys.var", "sys.var(|)"], ["sys.stdout", "sys.stdout(|)"], ["sys.stdin", "sys.stdin(\"|\" -> $)"], ["sys.if", "sys.if(|) -> {\n  \n}"], ["sys.elif", " sys.elif(|) -> {\n  \n}"], ["sys.else", " sys.else -> {\n  |\n}"], ["sys.for", "sys.for(sys.var(a_i, 1); $i <= |; i++) -> {\n  \n}"], ["sys.while", "sys.while(|) -> {\n  \n}"], ["sys.func", "sys.func(nama(|) -> {\n  \n})"], ["sys.return", "sys.return |"], ["->", "->"], ["$", "$"], ["#", "#"], ["{", "{"], ["}", "}"], ["(", "("], [")", ")"], ["[", "["], ["]", "]"], [",", ","], [";", ";"], ["\"", "\"|\""], ["_", "_"], ["=", "="], ["==", "=="], ["!=", "!="], ["<", "<"], [">", ">"], ["+", "+"], ["-", "-"], ["*", "*"], ["/", "/"], ["%", "%"], ["&&", "&&"], ["||", "||"], ["!", "!"], ["++", "++"]];
+$('keys').innerHTML=KEYS.map((k,i)=>'<button data-i="'+i+'">'+(k[0].startsWith('&')?k[0]:esc(k[0]))+'</button>').join('');
+$('keys').addEventListener('mousedown',e=>e.preventDefault());
+$('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=KEYS[b.dataset.i];const tp=k[1],mk=tp.indexOf('|');ins(tp.replace('|',''),mk<0?0:tp.length-1-mk)});
+function ld(i){code.value=EX[i];$('inptxt').value=EXIN[i]||'';$('inp').style.display=EXIN[i]?'block':'none';errLine=0;$('out').textContent='';$('stat').textContent='siap';$('menu').style.display='none';refresh();save()}
+function dl2(){$('menu').style.display='none';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([code.value],{type:'text/plain'}));a.download='main.hl';a.click()}
+$('fl').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{code.value=r.result;errLine=0;refresh();save()};r.readAsText(f);e.target.value=''});
+function tema(){const l=document.documentElement.classList.toggle('light');localStorage.setItem('helang20_tema',l?'terang':'gelap');$('menu').style.display='none'}
+if(localStorage.getItem('helang20_tema')==='terang')document.documentElement.classList.add('light');
+function updPos(){const v=code.value,pp=code.selectionStart,ls=v.slice(0,pp).split('\n');$('pos').textContent='Ln '+ls.length+', Kol '+(ls[ls.length-1].length+1)}
+['keyup','click','input','focus'].forEach(ev=>code.addEventListener(ev,updPos));
+let fsz=+localStorage.getItem('helang20_fs')||14;
+function setFs(){const r=document.documentElement.style;r.setProperty('--fs',fsz+'px');r.setProperty('--lh',Math.round(fsz*1.45)+'px')}
+function fs(d){fsz=Math.min(22,Math.max(10,fsz+d));localStorage.setItem('helang20_fs',fsz);setFs();refresh();$('menu').style.display='none'}
+setFs();
+function clr(){code.value='';errLine=0;$('menu').style.display='none';refresh();save()}
+function tm(e){e.stopPropagation();const m=$('menu');m.style.display=m.style.display==='block'?'none':'block'}
+function tinp(){const i=$('inp');i.style.display=i.style.display==='block'?'none':'block';$('menu').style.display='none'}
+document.addEventListener('click',()=>$('menu').style.display='none');
+
+
+
+class SErr extends Error{constructor(code,msg,line){super(code+': '+msg);this.code=code;this.line=line}}
+const TP={a:'angka',t:'teks',l:'logika',d:'daftar',p:'peta'};
+const typeOf=v=>typeof v==='number'?'angka':typeof v==='string'?'teks':typeof v==='boolean'?'logika':Array.isArray(v)?'daftar':v instanceof Map?'peta':'kosong';
+function show(v,q){
+ if(typeof v==='string')return q?JSON.stringify(v):v;
+ if(Array.isArray(v))return '['+v.map(x=>show(x,true)).join(', ')+']';
+ if(v instanceof Map)return '{'+[...v].map(([k,x])=>show(k,true)+': '+show(x,true)).join(', ')+'}';
+ if(v===null)return 'kosong';
+ return String(v)}
+function lex(src){
+ const t=[];let i=0,line=1,nl=true;const n=src.length;
+ const push=(k,v)=>{t.push({k,v,line,nl});nl=false};
+ while(i<n){
+  const c=src[i];
+  if(c==='\n'){line++;i++;nl=true;continue}
+  if(/\s/.test(c)){i++;continue}
+  if(c==='#'){while(i<n&&src[i]!=='\n')i++;continue}
+  if(/\d/.test(c)){let j=i;while(j<n&&/\d/.test(src[j]))j++;if(src[j]==='.'&&/\d/.test(src[j+1]||'')){j++;while(j<n&&/\d/.test(src[j]))j++}push('num',Number(src.slice(i,j)));i=j;continue}
+  if(c==='"'){let j=i+1,s='',ok=false;
+   while(j<n&&src[j]!=='\n'){const d=src[j];
+    if(d==='"'){ok=true;j++;break}
+    if(d==='\\'){const e=src[j+1];const m={n:'\n',t:'\t','"':'"','\\':'\\'};if(!(e in m))throw new SErr('HE101',"escape tidak dikenal '\\"+e+"'",line);s+=m[e];j+=2;continue}
+    s+=d;j++}
+   if(!ok)throw new SErr('HE101','teks tidak ditutup dengan "',line);
+   push('str',s);i=j;continue}
+  if(c==='$'){let j=i+1;while(j<n&&/\w/.test(src[j]))j++;if(j===i+1)throw new SErr('HE101',"'$' harus diikuti nama variabel",line);push('var',src.slice(i+1,j));i=j;continue}
+  if(/[A-Za-z_]/.test(c)){let j=i;while(j<n&&/\w/.test(src[j]))j++;push('id',src.slice(i,j));i=j;continue}
+  const two=src.slice(i,i+2);
+  if(['->','==','!=','<=','>=','&&','||','++','--','+=','-=','*=','/='].includes(two)){push('op',two);i+=2;continue}
+  if('+-*/%<>=!(){}[],;.:'.includes(c)){push('op',c);i++;continue}
+  throw new SErr('HE101',"karakter tidak dikenal '"+c+"'",line)}
+ t.push({k:'eof',v:'<akhir>',line,nl:true});return t}
+
+class Parser{
+ constructor(t){this.t=t;this.i=0}
+ get c(){return this.t[this.i]}
+ isOp(v){return this.c.k==='op'&&this.c.v===v}
+ eatOp(v){if(this.isOp(v)){this.i++;return true}return false}
+ op(v){if(this.eatOp(v))return;throw new SErr('HE102',"diharapkan '"+v+"' tetapi ditemukan '"+this.c.v+"'",this.c.line)}
+ idv(w){const c=this.c;if(c.k!=='id')throw new SErr('HE102',"diharapkan "+(w||'nama')+" tetapi ditemukan '"+c.v+"'",c.line);this.i++;return c.v}
+ isSys(m,o){const a=this.t[this.i+(o||0)],b=this.t[this.i+(o||0)+1],c=this.t[this.i+(o||0)+2];return a.k==='id'&&a.v==='sys'&&b.k==='op'&&b.v==='.'&&c&&c.k==='id'&&c.v===m}
+ semi(){while(this.eatOp(';'));}
+ program(){const body=[],funcs={};
+  this.semi();
+  while(this.c.k!=='eof'){
+   if(this.isSys('func')){const f=this.func();if(funcs[f.name])throw new SErr('HE202',"fungsi '"+f.name+"' sudah ada",f.line);funcs[f.name]=f}
+   else body.push(this.stmt());
+   this.semi()}
+  return {body,funcs}}
+ block(){this.op('->');this.op('{');const s=[];this.semi();
+  while(!this.isOp('}')){if(this.c.k==='eof')throw new SErr('HE102',"'}' belum ditutup",this.c.line);s.push(this.stmt());this.semi()}
+  this.i++;return s}
+ func(){const line=this.c.line;this.i+=3;this.op('(');const name=this.idv('nama fungsi');this.op('(');const params=[];
+  if(!this.isOp(')')){do{const p=this.idv('nama parameter');const m=/^([atldp])_(\w+)$/.exec(p);params.push(m?{name:m[2],ty:TP[m[1]]}:{name:p,ty:null})}while(this.eatOp(','))}
+  this.op(')');const body=this.block();this.op(')');return {t:'func',name,params,body,line}}
+ decl(){const line=this.c.line;this.op('(');const nm=this.idv('nama variabel');const m=/^([atldp])_([A-Za-z]\w*)$/.exec(nm);
+  if(!m)throw new SErr('HE201',"nama '"+nm+"' harus berawalan tipe: a_ (angka), t_ (teks), l_ (logika), d_ (daftar), p_ (peta)",line);
+  let init=null;if(this.eatOp(','))init=this.expr();this.op(')');return {t:'decl',ty:TP[m[1]],name:m[2],init,line}}
+ stmt(){const c=this.c,line=c.line;
+  if(c.k==='id'&&(c.v==='pakai'||c.v==='rumus'||c.v==='misal'))throw new SErr('HE105',"sintaks HeLang 1.x ('"+c.v+"') tidak berlaku di 2.0; gunakan sys.var, sys.func, dan seterusnya",line);
+  if(this.isSys('func'))throw new SErr('HE104','sys.func hanya boleh di tingkat atas program',line);
+  if(c.k==='id'&&c.v==='sys'){
+   const start=this.i;this.i+=2;const m=this.idv('anggota sys');
+   switch(m){
+    case 'var':return this.decl();
+    case 'if':{const conds=[];this.op('(');let cond=this.expr();this.op(')');conds.push({cond,body:this.block()});
+     while(this.isSys('elif')){this.i+=3;this.op('(');cond=this.expr();this.op(')');conds.push({cond,body:this.block()})}
+     let els=null;if(this.isSys('else')){this.i+=3;els=this.block()}
+     return {t:'if',conds,els,line}}
+    case 'elif':case 'else':throw new SErr('HE106','sys.'+m+' harus mengikuti sys.if atau sys.elif',line);
+    case 'while':{this.op('(');const cond=this.expr();this.op(')');return {t:'while',cond,body:this.block(),line}}
+    case 'for':{this.op('(');let init=null,cond=null,step=null;
+     if(!this.isOp(';'))init=this.isSys('var')?(this.i+=3,this.decl()):this.simple();this.op(';');
+     if(!this.isOp(';'))cond=this.expr();this.op(';');
+     if(!this.isOp(')'))step=this.simple();this.op(')');
+     return {t:'for',init,cond,step,body:this.block(),line}}
+    case 'return':{let e=null;const n=this.c;if(!(n.k==='eof'||n.nl||this.isOp('}')||this.isOp(';')))e=this.expr();return {t:'return',e,line}}
+    case 'break':return {t:'break',line};
+    case 'continue':return {t:'continue',line};
+    default:this.i=start;const e=this.expr();return {t:'exprstmt',e,line}}}
+  if(c.k==='var'||c.k==='id')return this.simple();
+  throw new SErr('HE103',"pernyataan tidak dikenal di '"+c.v+"'",line)}
+ simple(){const line=this.c.line;
+  if(this.c.k==='id'&&this.c.v==='sys'){const e=this.expr();return {t:'exprstmt',e,line}}
+  const lhs=this.postfix();const c=this.c;
+  if(c.k==='op'&&['=','+=','-=','*=','/='].includes(c.v)){if(lhs.t!=='var'&&lhs.t!=='index')throw new SErr('HE103','sisi kiri penugasan harus variabel atau elemen',line);this.i++;return {t:'assign',target:lhs,op:c.v,e:this.expr(),line}}
+  if(c.k==='op'&&(c.v==='++'||c.v==='--')&&!c.nl){if(lhs.t!=='var')throw new SErr('HE103',c.v+' hanya untuk variabel',line);this.i++;return {t:'incdec',name:lhs.name,d:c.v==='++'?1:-1,line}}
+  if(lhs.t==='call')return {t:'exprstmt',e:lhs,line};
+  throw new SErr('HE103','ekspresi tidak bisa berdiri sendiri sebagai pernyataan',line)}
+ expr(){return this.lvl(0)}
+ lvl(k){
+  const L=[['||'],['&&'],['==','!='],['<','>','<=','>='],['+','-'],['*','/','%']];
+  if(k>=L.length)return this.un();
+  let l=this.lvl(k+1);
+  while(this.c.k==='op'&&L[k].includes(this.c.v)&&!(this.c.nl&&(this.c.v==='+'||this.c.v==='-'))){const o=this.c;this.i++;const r=this.lvl(k+1);l={t:'bin',op:o.v,l,r,line:o.line}}
+  return l}
+ un(){const c=this.c;if(c.k==='op'&&(c.v==='!'||c.v==='-')){this.i++;return {t:'un',op:c.v,e:this.un(),line:c.line}}return this.postfix()}
+ postfix(){let e=this.prim();
+  while(this.isOp('[')&&!this.c.nl){const line=this.c.line;this.i++;const idx=this.expr();this.op(']');e={t:'index',obj:e,idx,line}}
+  return e}
+ args(){const a=[];if(!this.isOp(')')){do{a.push(this.expr())}while(this.eatOp(','))}this.op(')');return a}
+ prim(){const c=this.c,line=c.line;
+  if(c.k==='num'||c.k==='str'){this.i++;return {t:'lit',v:c.v}}
+  if(c.k==='var'){this.i++;return {t:'var',name:c.v,line}}
+  if(c.k==='op'&&c.v==='('){this.i++;const e=this.expr();this.op(')');return e}
+  if(c.k==='op'&&c.v==='['){this.i++;const items=[];if(!this.isOp(']')){do{items.push(this.expr())}while(this.eatOp(','))}this.op(']');return {t:'list',items,line}}
+  if(c.k==='op'&&c.v==='{'){this.i++;const pairs=[];if(!this.isOp('}')){do{const k=this.expr();this.op(':');pairs.push([k,this.expr()])}while(this.eatOp(','))}this.op('}');return {t:'map',pairs,line}}
+  if(c.k==='id'){
+   if(c.v==='true'||c.v==='benar'){this.i++;return {t:'lit',v:true}}
+   if(c.v==='false'||c.v==='salah'){this.i++;return {t:'lit',v:false}}
+   if(c.v==='sys'){this.i++;this.op('.');const m=this.idv('anggota sys');
+    if(m==='var')throw new SErr('HE107','sys.var hanya boleh sebagai pernyataan',line);
+    this.op('(');
+    if(m==='stdin'){let prompt=null,target=null;if(!this.isOp(')')&&!this.isOp('->'))prompt=this.expr();
+     if(this.eatOp('->')){const tk=this.c;if(tk.k!=='var'&&tk.k!=='id')throw new SErr('HE102',"setelah '->' diharapkan nama variabel, mis. $name",tk.line);this.i++;target=tk.v}
+     this.op(')');return {t:'stdin',prompt,target,line}}
+    return {t:'sys',m,args:this.args(),line}}
+   this.i++;if(this.isOp('(')&&!this.c.nl){this.i++;return {t:'call',name:c.v,args:this.args(),line}}
+   return {t:'var',name:c.v,line}}
+  throw new SErr('HE102',"ekspresi tidak valid di '"+c.v+"'",line)}
+}
+
+function execute(src,io){
+ const prog=new Parser(lex(src)).program();let steps=0,depth=0;
+ const tick=l=>{if(++steps>3000000)throw new SErr('HE900','batas langkah terlampaui (perulangan tak berujung?)',l)};
+ class Scope{constructor(p){this.p=p;this.v=new Map()}
+  find(n){for(let s=this;s;s=s.p)if(s.v.has(n))return s.v.get(n);return null}}
+ const G=new Scope(null);
+ const defv={angka:()=>0,teks:()=>'',logika:()=>false,daftar:()=>[],peta:()=>new Map()};
+ const chk=(ty,v,name,line)=>{if(ty&&typeOf(v)!==ty)throw new SErr('HE301',"variabel '"+name+"' bertipe "+ty+", tidak bisa diisi "+typeOf(v)+" ("+show(v,true)+")",line)};
+ const num=(v,o,l)=>{if(typeof v!=='number')throw new SErr('HE301',"operator '"+o+"' butuh angka, bukan "+typeOf(v),l);return v};
+ const bl=(v,w,l)=>{if(typeof v!=='boolean')throw new SErr('HE301',w+' harus bertipe logika, bukan '+typeOf(v),l);return v};
+ const lst=(v,n,l)=>{if(!Array.isArray(v))throw new SErr('HE301','sys.'+n+' butuh daftar, bukan '+typeOf(v),l);return v};
+ const txt=(v,n,l)=>{if(typeof v!=='string')throw new SErr('HE301','sys.'+n+' butuh teks, bukan '+typeOf(v),l);return v};
+ const LIB={
+  len:[1,(a,l)=>typeof a[0]==='string'||Array.isArray(a[0])?a[0].length:a[0] instanceof Map?a[0].size:(()=>{throw new SErr('HE301','sys.len butuh teks, daftar, atau peta',l)})()],
+  str:[1,a=>show(a[0])],
+  num:[1,(a,l)=>{if(typeof a[0]==='number')return a[0];const s=txt(a[0],'num',l);const x=Number(s);if(s.trim()===''||isNaN(x))throw new SErr('HE303',"'"+s+"' tidak bisa diubah menjadi angka",l);return x}],
+  upper:[1,(a,l)=>txt(a[0],'upper',l).toUpperCase()],
+  lower:[1,(a,l)=>txt(a[0],'lower',l).toLowerCase()],
+  split:[2,(a,l)=>txt(a[0],'split',l).split(txt(a[1],'split',l))],
+  join:[2,(a,l)=>lst(a[0],'join',l).map(x=>show(x)).join(txt(a[1],'join',l))],
+  substr:[3,(a,l)=>txt(a[0],'substr',l).slice(num(a[1],'substr',l),num(a[2],'substr',l))],
+  push:[2,(a,l)=>{lst(a[0],'push',l).push(a[1]);return a[0]}],
+  pop:[1,(a,l)=>{if(!lst(a[0],'pop',l).length)throw new SErr('HE304','sys.pop pada daftar kosong',l);return a[0].pop()}],
+  keys:[1,(a,l)=>{if(!(a[0] instanceof Map))throw new SErr('HE301','sys.keys butuh peta',l);return [...a[0].keys()]}],
+  has:[2,(a,l)=>{if(a[0] instanceof Map)return a[0].has(a[1]);if(typeof a[0]==='string')return a[0].includes(txt(a[1],'has',l));return lst(a[0],'has',l).includes(a[1])}],
+  range:[2,(a,l)=>{const x=num(a[0],'range',l),y=num(a[1],'range',l);const r=[];for(let i=x;i<y;i++)r.push(i);return r}],
+  type:[1,a=>typeOf(a[0])],
+  sqrt:[1,(a,l)=>Math.sqrt(num(a[0],'sqrt',l))],
+  floor:[1,(a,l)=>Math.floor(num(a[0],'floor',l))],
+  abs:[1,(a,l)=>Math.abs(num(a[0],'abs',l))],
+  pow:[2,(a,l)=>Math.pow(num(a[0],'pow',l),num(a[1],'pow',l))]};
+ function lookup(sc,name,line){const v=sc.find(name);if(!v)throw new SErr('HE203',"variabel '"+name+"' belum dideklarasikan",line);return v}
+ function arith(o,a,b,l){
+  if(o==='+'){if(typeof a==='number'&&typeof b==='number')return a+b;if(typeof a==='string'||typeof b==='string')return show(a)+show(b);throw new SErr('HE301',"operator '+' tidak bisa untuk "+typeOf(a)+" dan "+typeOf(b),l)}
+  if(['<','>','<=','>='].includes(o)){if(typeof a==='string'&&typeof b==='string'){return o==='<'?a<b:o==='>'?a>b:o==='<='?a<=b:a>=b}
+   num(a,o,l);num(b,o,l);return o==='<'?a<b:o==='>'?a>b:o==='<='?a<=b:a>=b}
+  num(a,o,l);num(b,o,l);
+  switch(o){case '-':return a-b;case '*':return a*b;
+   case '/':if(b===0)throw new SErr('HE302','pembagian dengan nol',l);return a/b;
+   case '%':if(b===0)throw new SErr('HE302','pembagian dengan nol',l);return a%b}}
+ function idx(o,i,l){
+  if(Array.isArray(o)||typeof o==='string'){if(typeof i!=='number'||!Number.isInteger(i)||i<0||i>=o.length)throw new SErr('HE304','indeks '+show(i,true)+' di luar jangkauan (panjang '+o.length+')',l);return i}
+  if(o instanceof Map){if(typeof i!=='string'&&typeof i!=='number')throw new SErr('HE301','kunci peta harus teks atau angka',l);return i}
+  throw new SErr('HE301','tidak bisa memakai [ ] pada '+typeOf(o),l)}
+ function ev(e,sc){
+  tick(e.line);
+  switch(e.t){
+   case 'lit':return e.v;
+   case 'var':return lookup(sc,e.name,e.line).val;
+   case 'list':return e.items.map(x=>ev(x,sc));
+   case 'map':{const m=new Map();for(const [k,v] of e.pairs){const kk=ev(k,sc);if(typeof kk!=='string'&&typeof kk!=='number')throw new SErr('HE301','kunci peta harus teks atau angka',e.line);m.set(kk,ev(v,sc))}return m}
+   case 'un':{const v=ev(e.e,sc);if(e.op==='!')return !bl(v,"operand '!'",e.line);return -num(v,'-',e.line)}
+   case 'bin':{const o=e.op,L=e.line;
+    if(o==='&&'){const a=bl(ev(e.l,sc),"operand '&&'",L);return a?bl(ev(e.r,sc),"operand '&&'",L):false}
+    if(o==='||'){const a=bl(ev(e.l,sc),"operand '||'",L);return a?true:bl(ev(e.r,sc),"operand '||'",L)}
+    const a=ev(e.l,sc),b=ev(e.r,sc);
+    if(o==='=='||o==='!='){const pa=typeof a!=='object'&&a!==null,pb=typeof b!=='object'&&b!==null;
+     if(!pa||!pb||typeOf(a)!==typeOf(b))throw new SErr('HE301',"tidak bisa membandingkan "+typeOf(a)+" dengan "+typeOf(b),L);
+     return o==='=='?a===b:a!==b}
+    return arith(o,a,b,L)}
+   case 'index':{const o=ev(e.obj,sc),i=ev(e.idx,sc);idx(o,i,e.line);
+    if(o instanceof Map){if(!o.has(i))throw new SErr('HE305','kunci '+show(i,true)+' tidak ada di peta',e.line);return o.get(i)}return o[i]}
+   case 'call':{const f=prog.funcs[e.name];if(!f)throw new SErr('HE204',"fungsi '"+e.name+"' tidak ditemukan",e.line);
+    const args=e.args.map(a=>ev(a,sc));return invoke(f,args,e.line)}
+   case 'stdin':{let p='';if(e.prompt)p=show(ev(e.prompt,sc));const s0=io.readLine();const line=s0===null?'':s0;
+    if(e.prompt)io.out(p+line+'\n');
+    if(!e.target)return line;
+    const v=lookup(sc,e.target,e.line);let val=line;
+    if(v.ty==='angka'){const x=Number(line);if(line.trim()===''||isNaN(x))throw new SErr('HE303',"input '"+line+"' tidak bisa disimpan ke variabel angka '"+e.target+"'",e.line);val=x}
+    else if(v.ty==='logika'){if(['true','benar'].includes(line.trim().toLowerCase()))val=true;else if(['false','salah'].includes(line.trim().toLowerCase()))val=false;else throw new SErr('HE303',"input '"+line+"' bukan logika (true/false)",e.line)}
+    else if(v.ty&&v.ty!=='teks')throw new SErr('HE303','sys.stdin tidak bisa mengisi variabel '+v.ty,e.line);
+    v.val=val;return val}
+   case 'sys':{const args=e.args.map(a=>ev(a,sc));
+    if(e.m==='stdout'){const t=args.map(x=>show(x)).join(' ');io.out(t+'\n');return t}
+    const L=LIB[e.m];if(!L)throw new SErr('HE206',"sys."+e.m+" tidak ada",e.line);
+    if(args.length!==L[0])throw new SErr('HE205',"sys."+e.m+" butuh "+L[0]+" argumen, diberi "+args.length,e.line);
+    return L[1](args,e.line)}
+  }
+  throw new Error('node '+e.t)}
+ function invoke(f,args,line){
+  if(args.length!==f.params.length)throw new SErr('HE205',"fungsi '"+f.name+"' butuh "+f.params.length+" argumen, diberi "+args.length,line);
+  if(++depth>600){depth--;throw new SErr('HE901','rekursi terlalu dalam',line)}
+  const sc=new Scope(G);
+  try{f.params.forEach((p,i)=>{chk(p.ty,args[i],p.name,line);sc.v.set(p.name,{ty:p.ty,val:args[i]})});
+   const r=runBlock(f.body,sc);return r&&r.ret!==undefined?r.ret:null}
+  catch(err){if(err instanceof SErr){err.trace=err.trace||[];if(err.trace.length<6)err.trace.push(f.name+' (baris '+line+')');else err.more=(err.more||0)+1}throw err}
+  finally{depth--}}
+ function runBlock(list,sc){for(const s of list){const r=exec(s,sc);if(r)return r}}
+ function exec(s,sc){
+  tick(s.line);
+  switch(s.t){
+   case 'decl':{if(sc.v.has(s.name))throw new SErr('HE202',"variabel '"+s.name+"' sudah dideklarasikan di lingkup ini",s.line);
+    let v;if(s.init){v=ev(s.init,sc);chk(s.ty,v,s.name,s.line)}else v=defv[s.ty]();
+    sc.v.set(s.name,{ty:s.ty,val:v});return}
+   case 'assign':{const t=s.target;
+    if(t.t==='var'){const v=lookup(sc,t.name,s.line);let val=ev(s.e,sc);if(s.op!=='=')val=arith(s.op[0],v.val,val,s.line);chk(v.ty,val,t.name,s.line);v.val=val;return}
+    const o=ev(t.obj,sc),i=ev(t.idx,sc);idx(o,i,s.line);let val=ev(s.e,sc);
+    if(s.op!=='='){const old=o instanceof Map?(o.has(i)?o.get(i):(()=>{throw new SErr('HE305','kunci '+show(i,true)+' tidak ada di peta',s.line)})()):o[i];val=arith(s.op[0],old,val,s.line)}
+    if(typeof o==='string')throw new SErr('HE301','teks tidak bisa diubah per huruf',s.line);
+    if(o instanceof Map)o.set(i,val);else o[i]=val;return}
+   case 'incdec':{const v=lookup(sc,s.name,s.line);if(typeof v.val!=='number')throw new SErr('HE301',"++/-- hanya untuk angka, '"+s.name+"' bertipe "+typeOf(v.val),s.line);v.val+=s.d;return}
+   case 'exprstmt':ev(s.e,sc);return;
+   case 'if':{for(const c of s.conds){if(bl(ev(c.cond,sc),'kondisi sys.if/sys.elif',s.line))return runBlock(c.body,new Scope(sc))}
+    if(s.els)return runBlock(s.els,new Scope(sc));return}
+   case 'while':{while(bl(ev(s.cond,sc),'kondisi sys.while',s.line)){const r=runBlock(s.body,new Scope(sc));if(r){if(r.brk)break;if(r.cont)continue;return r}}return}
+   case 'for':{const fs=new Scope(sc);if(s.init)exec(s.init,fs);
+    while(!s.cond||bl(ev(s.cond,fs),'kondisi sys.for',s.line)){const r=runBlock(s.body,new Scope(fs));if(r){if(r.brk)break;if(!r.cont)return r}if(s.step)exec(s.step,fs)}return}
+   case 'return':return {ret:s.e?ev(s.e,sc):null};
+   case 'break':return {brk:1};
+   case 'continue':return {cont:1}}}
+ runBlock(prog.body,G)}
+
+function go(){
+ const o=$('out');o.textContent='';o.className='';errLine=0;$('con').classList.remove('min');
+ const lines=$('inptxt').value.split('\n');let buf='';const t0=performance.now();
+ try{execute(code.value,{out:s=>buf+=s,readLine:()=>lines.length?lines.shift():null});
+  o.textContent=buf;$('stat').innerHTML='<span class="ok">selesai &#10003; '+(performance.now()-t0).toFixed(0)+' ms</span>'}
+ catch(e){if(!(e instanceof SErr))throw e;o.textContent=buf;errLine=e.line||0;
+  const sp=document.createElement('div');sp.className='er';sp.textContent=e.message+(e.line?'  [baris '+e.line+']':'');o.appendChild(sp);if(e.trace){const tr=document.createElement('div');tr.className='er';tr.style.opacity='.8';tr.textContent='jejak: '+e.trace.join(' \u2190 ')+(e.more?' \u2190 \u2026 (+'+e.more+' lagi)':'')+' \u2190 (utama)';o.appendChild(tr)}
+  $('stat').innerHTML='<span class="er">galat</span>'}
+ $('tab').classList.remove('mod');refresh()}
+code.value=localStorage.getItem('helang20_src')||EX[0];refresh();
+</script></body></html>

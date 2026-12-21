@@ -1,0 +1,13 @@
+pakai sys.
+
+~~ 1.6: nyawa pinjaman bisa diatur 1 sampai 5 (bawaan 2) + sys.inspect
+sys.const("a_dua", 1 + 1).
+
+sys.var("a_x", @a_dua + 1, 4).
+sys.stdout(sys.inspect("a_x")).
+sys.stdout(a_x * ^a_x).
+
+sys.var("d_n", [@a_dua, 1, @a_dua + 1]).
+sys.stdout("jumlah   = " ++ teks(jumlah(^d_n))).
+sys.stdout("terbesar = " ++ teks(terbesar(^d_n))).
+sys.stdout("terkecil = " ++ teks(terkecil(d_n))).

@@ -1,0 +1,12 @@
+# FizzBuzz dengan sys.for
+sys.for(sys.var(a_i, 1); $i <= 15; i++) -> {
+  sys.if($i % 15 == 0) -> {
+    sys.stdout("FizzBuzz")
+  } sys.elif($i % 5 == 0) -> {
+    sys.stdout("Buzz")
+  } sys.elif($i % 3 == 0) -> {
+    sys.stdout("Fizz")
+  } sys.else -> {
+    sys.stdout($i)
+  }
+}

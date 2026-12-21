@@ -1,0 +1,20 @@
+# 2.0 H: sys.try / sys.catch / sys.throw / sys.assert / sys.exit
+sys.func(bagi(a_x, a_y) -> {
+  sys.if($y == 0) -> { sys.throw("pembagi tidak boleh nol") }
+  sys.return $x / $y
+})
+
+sys.try -> {
+  sys.stdout(bagi(10, 2))
+  sys.stdout(bagi(1, 0))
+  sys.stdout("tidak sampai sini")
+} sys.catch(t_e) -> {
+  sys.stdout("galat tertangkap:", $e)
+}
+
+sys.try -> { sys.stdout($belum) } sys.catch(t_e) -> { sys.stdout($e) }
+
+sys.assert(1 + 1 == 2, "matematika rusak")
+sys.stdout("asersi lulus")
+sys.exit()
+sys.stdout("baris ini tidak pernah dijalankan")

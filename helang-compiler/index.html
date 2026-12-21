@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>HeLang 1.4 Compiler</title>
+<title>HeLang 2.0 H Compiler</title>
 <style>
 :root{--fs:14px;--lh:20px;--bg:#1e1f29;--bar:#2a2c3b;--bar2:#232533;--fg:#d8dce8;--dim:#6b7089;--acc:#8ab4ff;--run:#4cd37b}
 *{box-sizing:border-box}
@@ -12,6 +12,7 @@ header .t{flex:1;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidd
 header .t small{color:var(--dim);font-weight:400;margin-left:6px}
 .ib{background:none;border:0;color:var(--fg);font-size:20px;width:42px;height:42px;border-radius:50%;cursor:pointer}
 .ib:active{background:#ffffff1a}.run{color:var(--run);font-size:22px}
+#pos{margin-left:auto;padding-right:12px;font-size:12px;color:var(--dim);align-self:center}
 #tabs{display:flex;background:var(--bar2);height:34px;flex:none;border-bottom:1px solid #00000040}
 .tab{padding:0 14px;display:flex;align-items:center;gap:8px;font-size:13px;border-bottom:2px solid var(--acc);color:#fff;background:var(--bg)}
 .tab i{width:7px;height:7px;border-radius:50%;background:#f0b75e;display:none}.tab.mod i{display:block}
@@ -21,7 +22,7 @@ header .t small{color:var(--dim);font-weight:400;margin-left:6px}
 #wrap{flex:1;position:relative;overflow:hidden}
 #hl,#code{position:absolute;inset:0;margin:0;padding:8px 12px;font:var(--fs)/var(--lh) Consolas,"Roboto Mono",monospace;white-space:pre;tab-size:2;border:0;overflow:auto;letter-spacing:0}
 #hl{pointer-events:none;color:var(--fg);overflow:hidden}
-#code{background:transparent;color:transparent;caret-color:#fff;resize:none;outline:none;-webkit-text-fill-color:transparent}
+#code{background:transparent;color:transparent;caret-color:var(--caret,#fff);resize:none;outline:none;-webkit-text-fill-color:transparent}
 #code::selection{background:#4a5a9a99;-webkit-text-fill-color:transparent}
 .c{color:#6b7089;font-style:italic}.s{color:#9be28a}.k{color:#c792ea}.n{color:#f78c6c}.b{color:#ffcb6b}.f{color:#82aaff}.o{color:#89ddff}.v{color:#e6e9f5}.l{color:#ff9ac1}
 #keys{display:flex;overflow-x:auto;background:var(--bar);flex:none;height:42px;scrollbar-width:none}
@@ -38,21 +39,24 @@ header .t small{color:var(--dim);font-weight:400;margin-left:6px}
 #menu{position:fixed;top:48px;right:6px;background:var(--bar);border-radius:6px;box-shadow:0 6px 24px #000a;display:none;z-index:9;min-width:200px;padding:4px 0}
 #menu a,#menu div{display:block;padding:11px 16px;color:var(--fg);font-size:14px;text-decoration:none;cursor:pointer}
 #menu a:active,#menu div:active{background:#ffffff1a}#menu hr{border:0;border-top:1px solid #ffffff1a;margin:4px 0}
+html.light{--bg:#fafafa;--bar:#e3e6ee;--bar2:#eceff5;--fg:#24292f;--dim:#6e7781;--acc:#0b6bcb;--run:#1a7f37;--caret:#000}
+html.light .tab{color:#000}html.light #con{background:#fff}html.light #out{color:#24292f}
+html.light #inp textarea{background:#fff;color:#24292f;border-color:#ccc}
+html.light .c{color:#6e7781}html.light .s{color:#0a6b2d}html.light .k{color:#8250df}html.light .n{color:#b35900}html.light .b{color:#a35b00}html.light .f{color:#0550ae}html.light .o{color:#0a7e8c}html.light .v{color:#24292f}html.light .l{color:#bf3989}
+html.light .er{color:#cf222e}html.light .ok{color:#1a7f37}
 </style></head><body>
 <div id="app">
 <header>
  <button class="ib" onclick="location.href='../index.html'" title="Dokumentasi">&#9776;</button>
- <div class="t">main.hl<small>HeLang 1.4</small></div>
+ <div class="t">main.hl<small>HeLang 2.0 H</small></div>
  <button class="ib run" onclick="go()" title="Jalankan (Ctrl+Enter)">&#9654;</button>
  <button class="ib" onclick="tm(event)">&#8942;</button>
 </header>
 <div id="menu">
- <div onclick="ld(0)">Contoh: Dasar</div><div onclick="ld(1)">Contoh: Fibonacci</div><div onclick="ld(2)">Contoh: FizzBuzz</div>
- <div onclick="ld(11)">Contoh: Teks (1.4)</div><div onclick="ld(6)">Contoh: Daftar</div><div onclick="ld(7)">Contoh: Urut</div><div onclick="ld(8)">Contoh: Input (stdin)</div><hr><div onclick="ld(3)">Error SG201</div><div onclick="ld(12)">Error dengan jejak</div><div onclick="ld(13)">Error SG701</div><div onclick="ld(4)">Error SG401</div><div onclick="ld(5)">Error SG501</div><div onclick="ld(9)">Error SG601</div><div onclick="ld(10)">Error SG602</div><hr>
- <div onclick="tinp()">Input (sys.stdin)</div><div onclick="fs(1)">Perbesar huruf</div><div onclick="fs(-1)">Perkecil huruf</div><div onclick="dl2()">Unduh main.hl</div><div onclick="document.getElementById('fl').click()">Buka file .hl</div><div onclick="clr()">Kosongkan editor</div><a href="../index.html">Dokumentasi</a>
+ <div onclick="ld(0)">Variabel dan while</div><div onclick="ld(1)">Input dan if/elif/else</div><div onclick="ld(2)">for (FizzBuzz)</div><div onclick="ld(3)">Fungsi dan rekursi</div><div onclick="ld(4)">Daftar dan peta</div><div onclick="ld(5)">break dan continue</div><div onclick="ld(6)">H: interpolasi dan const</div><div onclick="ld(7)">H: each dan &amp;fungsi</div><div onclick="ld(8)">H: try/catch, assert, exit</div><div onclick="ld(9)">H: pustaka teks dan koleksi</div><hr><div onclick="ld(10)">Error HE308</div><div onclick="ld(11)">Error: saran nama</div><div onclick="ld(12)">Error HE301</div><div onclick="ld(13)">Error HE105</div><div onclick="ld(14)">Error dengan jejak</div><div onclick="ld(15)">Error HE306</div><div onclick="ld(16)">Error HE307</div><hr><div onclick="bagi()">Salin tautan berbagi</div><div onclick="tinp()">Input (sys.stdin)</div><div onclick="tema()">Ganti tema (gelap/terang)</div><div onclick="fs(1)">Perbesar huruf</div><div onclick="fs(-1)">Perkecil huruf</div><div onclick="dl2()">Unduh main.hl</div><div onclick="document.getElementById('fl').click()">Buka file .hl</div><div onclick="clr()">Kosongkan editor</div><a href="../index.html">Dokumentasi</a>
 </div>
 <input type="file" id="fl" accept=".hl,.txt" style="display:none">
-<div id="tabs"><div class="tab" id="tab">main.hl<i></i></div></div>
+<div id="tabs"><div class="tab" id="tab">main.hl<i></i></div><span id="pos">Ln 1, Kol 1</span></div>
 <div id="ed"><div id="gut"></div><div id="wrap"><pre id="hl"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div></div>
 <div id="keys"></div>
 <div id="con"><div id="ch" onclick="document.getElementById('con').classList.toggle('min')"><b>Console</b><span id="stat">siap</span><span style="flex:none;padding-right:12px">&#8597;</span></div>
@@ -60,217 +64,352 @@ header .t small{color:var(--dim);font-weight:400;margin-left:6px}
  <pre id="out"></pre></div>
 </div>
 <script>
-const EX=["pakai sys.\n\n~~ HeLang 1.4: konstanta dengan sys.const dibaca lewat @nama (tanpa batas)\nsys.const(\"a_dua\", 1 + 1).\nsys.const(\"a_tujuh\", (@a_dua * @a_dua * @a_dua) - 1).\n\nsys.stdout(\"Halo, dunia!\").\nsys.stdout(@a_tujuh).\nsys.stdout(@a_tujuh * @a_tujuh).\n\n~~ variabel biasa tetap linear\nsys.var(\"a_x\", @a_dua + 1).\nsys.stdout(a_x * ^a_x).\n", "pakai sys.\n\nsys.const(\"a_dua\", 1 + 1).\nsys.const(\"a_lima\", @a_dua + @a_dua + 1).\nsys.const(\"a_limabelas\", @a_lima * (@a_dua + 1)).\n\nrumus fib(a_n) ::\n  jika ^a_n < @a_dua maka a_n\n  lain fib(a_n - @a_dua) + fib(^a_n - 1).\n\nsys.stdout(\"fib(15) = \" ++ teks(fib(@a_limabelas))).\n", "pakai sys.\n\nsys.const(\"a_tiga\", 1 + 1 + 1).\nsys.const(\"a_lima\", @a_tiga + 1 + 1).\nsys.const(\"a_limabelas\", @a_lima * @a_tiga).\n\nrumus kata(a_n) ::\n  misal sys.var(\"t_s\", teks(^a_n)) dalam\n  misal sys.var(\"a_m\", a_n % @a_limabelas) dalam\n  jika ^a_m = 0 maka buang(a_m, buang(t_s, \"FizzBuzz\"))\n  lain jika (^a_m % @a_lima) = 0 maka buang(a_m, buang(t_s, \"Buzz\"))\n  lain jika (a_m % @a_tiga) = 0 maka buang(t_s, \"Fizz\")\n  lain t_s.\n\nrumus deret(a_i, a_maks) ::\n  jika ^a_i > ^a_maks maka buang(a_maks, buang(a_i, \"selesai\"))\n  lain misal sys.var(\"t_s\", kata(^a_i)) dalam\n       misal sys.var(\"t_u\", sys.stdout(t_s)) dalam\n       buang(t_u, deret(a_i + 1, a_maks)).\n\nsys.stdout(deret(1, @a_limabelas)).\n", "pakai sys.\n\n~~ Error SG201: a_x dibaca dua kali tanpa ^\nsys.var(\"a_x\", 1 + 1).\nsys.stdout(a_x * a_x).\n", "pakai sys.\n\n~~ Error SG401: angka mentah 5 dilarang\nsys.var(\"a_x\", 5).\nsys.stdout(a_x).\n", "pakai sys.\n\n~~ Error SG501: key tanpa awalan tipe\nsys.var(\"x\", 1).\nsys.stdout(x).\n", "pakai sys.\n\n~~ HeLang 1.3: daftar linear\nrumus dua() :: 1 + 1.\nrumus tiga() :: dua() + 1.\nrumus lima() :: dua() + tiga().\n\nrumus jumlah(d_x) ::\n  jika kosong(^d_x) maka buang(d_x, 0)\n  lain jumlah(ekor(d_x)) + kepala(^d_x).\n\nrumus d_isi() :: [lima(), dua(), tiga(), 1].\n\nsys.stdout(teks(d_isi())).\nsys.stdout(\"jumlah = \" ++ teks(jumlah(d_isi()))).\nsys.stdout(teks(balik(gabung(d_isi(), [0, 1])))).\n", "pakai sys.\n\n~~ Insertion sort dengan daftar linear dan 2 nyawa.\nrumus dua() :: 1 + 1.\nrumus tiga() :: dua() + 1.\nrumus lima() :: dua() + tiga().\n\nrumus sisip(a_v, d_x) ::\n  jika kosong(^d_x) maka sambung(a_v, d_x)\n  lain misal sys.var(\"a_h\", kepala(^d_x)) dalam\n       jika ^a_v <= ^a_h maka buang(a_h, sambung(a_v, d_x))\n       lain sambung(a_h, sisip(a_v, ekor(d_x))).\n\nrumus urut(d_x) ::\n  jika kosong(^d_x) maka d_x\n  lain misal sys.var(\"a_h\", kepala(^d_x)) dalam sisip(a_h, urut(ekor(d_x))).\n\nsys.stdout(teks(urut([lima(), 1, tiga(), 0, dua(), lima() + 1]))).\n", "pakai sys.\n\n~~ Input lewat sys.stdin() (isi kolom Input di menu)\nsys.stdout(\"Siapa namamu?\").\nsys.var(\"t_nama\", sys.stdin()).\nsys.stdout(\"Halo, \" ++ t_nama ++ \"!\").\n", "~~ Error SG601: modul sys belum dipakai\nsys.stdout(\"Halo\").\n", "pakai sys.\n\n~~ Error SG602: sintaks 1.2 sudah dihapus\n>> \"Halo\".\n", "pakai sys.\n\n~~ HeLang 1.4: fungsi teks\nsys.const(\"a_dua\", 1 + 1).\n\nsys.var(\"t_kal\", \"belajar helang itu rumit\").\nsys.var(\"d_kata\", pisah(t_kal, \" \")).\nsys.stdout(teks(^d_kata)).\nsys.stdout(teks(ukuran(^d_kata)) ++ \" kata\").\nsys.stdout(besar(rangkai(balik(d_kata), \"-\"))).\n\nsys.var(\"t_x\", \"HeLang\").\nsys.stdout(kecil(^t_x)).\nsys.stdout(potong(t_x, 0, @a_dua)).\nsys.stdout(teks(cari(\"helang\", \"lan\"))).\n", "pakai sys.\n\n~~ Error SG201 di dalam rumus: perhatikan jejak pemanggilan\nrumus kuadrat(a_n) :: a_n * a_n.\nrumus kali(a_n) :: kuadrat(a_n).\n\nsys.stdout(kali(1 + 1)).\n", "pakai sys.\n\n~~ Error SG701: konstanta belum didefinisikan\nsys.stdout(@a_belum).\n"];
+const EX=["# HeLang 2.0: semua lewat modul sys\nsys.var(t_name, \"Amba\")\nsys.stdout(\"Halo,\", $name)\n\nsys.var(a_i, 1)\nsys.while($i <= 3) -> {\n  sys.stdout(\"i =\", $i)\n  i++\n}\n", "# Input: sys.var(t_name) membuat variabel teks kosong\nsys.var(t_name)\nsys.var(a_umur)\nsys.stdin(\"Masukkan nama: \" -> $name)\nsys.stdin(\"Umur: \" -> $umur)\n\nsys.if($umur >= 17) -> {\n  sys.stdout(\"Halo\", $name, \"- sudah boleh buat KTP\")\n} sys.elif($umur >= 13) -> {\n  sys.stdout(\"Halo\", $name, \"- remaja\")\n} sys.else -> {\n  sys.stdout(\"Halo\", $name, \"- masih kecil\")\n}\n", "# FizzBuzz dengan sys.for\nsys.for(sys.var(a_i, 1); $i <= 15; i++) -> {\n  sys.if($i % 15 == 0) -> {\n    sys.stdout(\"FizzBuzz\")\n  } sys.elif($i % 5 == 0) -> {\n    sys.stdout(\"Buzz\")\n  } sys.elif($i % 3 == 0) -> {\n    sys.stdout(\"Fizz\")\n  } sys.else -> {\n    sys.stdout($i)\n  }\n}\n", "# Fungsi dan rekursi\nsys.func(sapa(t_nama) -> {\n  sys.var(t_pesan, sys.stdout(\"Halo,\", $nama))\n  sys.return $pesan\n})\n\nsys.func(fakt(a_n) -> {\n  sys.if($n <= 1) -> {\n    sys.return 1\n  }\n  sys.return $n * fakt($n - 1)\n})\n\nsys.func(fib(a_n) -> {\n  sys.if($n < 2) -> { sys.return $n }\n  sys.return fib($n - 1) + fib($n - 2)\n})\n\nsapa(\"Amba\")\nsys.stdout(\"5! =\", fakt(5))\nsys.stdout(\"fib(15) =\", fib(15))\n", "# Daftar dan peta\nsys.var(d_angka, [5, 3, 8, 1])\nsys.push($angka, 9)\nsys.stdout($angka, \"panjang:\", sys.len($angka))\n\nsys.var(a_total)\nsys.for(sys.var(a_i); $i < sys.len($angka); i++) -> {\n  total += $angka[$i]\n}\nsys.stdout(\"total =\", $total)\n\nsys.var(p_umur, {\"Amba\": 17, \"Budi\": 20})\numur[\"Citra\"] = 15\nsys.stdout($umur)\nsys.stdout(sys.keys($umur))\nsys.stdout(\"Budi:\", $umur[\"Budi\"])\nsys.stdout(sys.join(sys.split(\"belajar helang dua\", \" \"), \"-\"))\n", "# break dan continue\nsys.var(a_i, 0)\nsys.while(true) -> {\n  i++\n  sys.if($i == 3) -> { sys.continue }\n  sys.if($i > 6) -> { sys.break }\n  sys.stdout(\"i =\", $i)\n}\n", "# 2.0 H: interpolasi string dan sys.const\nsys.const(a_max, 3)\nsys.var(t_name, \"Amba\")\nsys.stdout(\"Halo, {$name}! Batas = {$max}\")\nsys.stdout(\"1 + 2 = {1 + 2}\")\nsys.stdout(\"kurung literal: \\{aman\\}\")\n", "# 2.0 H: sys.each dan fungsi sebagai nilai (&nama)\nsys.func(kuadrat(a_n) -> { sys.return $n * $n })\nsys.func(genap(a_n) -> { sys.return $n % 2 == 0 })\nsys.func(tambah(a_a, a_b) -> { sys.return $a + $b })\n\nsys.var(d_x, sys.range(1, 8))\nsys.stdout(sys.map(&kuadrat, $x))\nsys.stdout(sys.filter(&genap, $x))\nsys.stdout(\"jumlah =\", sys.reduce(&tambah, 0, $x))\n\nsys.each(a_n in $x) -> {\n  sys.if($n % 3 == 0) -> {\n    sys.stdout(\"{$n} kelipatan 3\")\n  }\n}\nsys.each(t_h in \"abc\") -> { sys.stdout($h) }\n", "# 2.0 H: sys.try / sys.catch / sys.throw / sys.assert / sys.exit\nsys.func(bagi(a_x, a_y) -> {\n  sys.if($y == 0) -> { sys.throw(\"pembagi tidak boleh nol\") }\n  sys.return $x / $y\n})\n\nsys.try -> {\n  sys.stdout(bagi(10, 2))\n  sys.stdout(bagi(1, 0))\n  sys.stdout(\"tidak sampai sini\")\n} sys.catch(t_e) -> {\n  sys.stdout(\"galat tertangkap:\", $e)\n}\n\nsys.try -> { sys.stdout($belum) } sys.catch(t_e) -> { sys.stdout($e) }\n\nsys.assert(1 + 1 == 2, \"matematika rusak\")\nsys.stdout(\"asersi lulus\")\nsys.exit()\nsys.stdout(\"baris ini tidak pernah dijalankan\")\n", "# 2.0 H: pustaka teks dan koleksi\nsys.var(t_s, \"  belajar helang  \")\nsys.stdout(\"[\" + sys.trim($s) + \"]\")\nsys.stdout(sys.replace(\"a-b-c\", \"-\", \"+\"))\nsys.stdout(sys.startswith(\"helang\", \"he\"), sys.endswith(\"helang\", \"ng\"))\nsys.stdout(sys.index(\"helang\", \"lan\"), sys.repeat(\"=\", 10))\nsys.stdout(sys.reverse(\"helang\"))\n\nsys.var(d_n, [5, 3, 8, 3, 1])\nsys.stdout(sys.sort($n), sys.unique($n), sys.slice($n, 1, 3))\nsys.stdout(\"sum =\", sys.sum($n), \"max =\", sys.max($n), \"min =\", sys.min(4, 9), \"round =\", sys.round(3.14159))\n", "# Error HE308: konstanta tidak bisa diubah\nsys.const(a_max, 10)\nmax = 11\n", "# Error HE203: pesan galat memberi saran nama\nsys.var(t_name, \"Amba\")\nsys.stdout($nmae)\n", "# Error HE301: tipe variabel dikunci oleh awalan\nsys.var(a_umur, 17)\numur = \"tujuh belas\"\n", "# Error HE105: sintaks 1.x sudah tidak berlaku\npakai sys.\nsys.stdout(\"Halo\")\n", "# Error dalam fungsi: lihat jejak pemanggilan\nsys.func(bagi(a_x, a_y) -> {\n  sys.return $x / $y\n})\nsys.func(hitung(a_n) -> {\n  sys.return bagi($n, 0)\n})\nsys.stdout(hitung(10))\n", "# Error HE306: sys.each butuh daftar, teks, atau peta\nsys.each(a_i in 5) -> {\n  sys.stdout($i)\n}\n", "# Error HE307: sys.assert gagal\nsys.stdout(\"sebelum\")\nsys.assert(1 == 2, \"1 tidak sama dengan 2\")\n"];
+const EXIN={"1": "Budi\n17"};
 const $=id=>document.getElementById(id);
 const code=$('code'),hl=$('hl'),gut=$('gut');
 let errLine=0;
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-const RE=/(~~[^\n]*)|("(?:\\.|[^"\\\n])*"?)|(\^[a-z_]\w*|@[a-z_]\w*)|\b(pakai|sys|rumus|misal|dalam|jika|maka|lain|dan|atau|bukan)\b|\b(benar|salah)\b|\b(teks|angka|akar|bulat|panjang|buang|stdout|stdin|var|const|besar|kecil|potong|huruf|cari|pisah|rangkai|kosong|ukuran|kepala|ekor|sambung|gabung|balik)(?=\()|\b([a-z_]\w*)(?=\()|\b(\d+(?:\.\d+)?)\b|(::|\+\+|<=|>=|!=|[+\-*\/%<>=^])|\b([atld]_\w*)\b/g;
+const RE=/(#[^\n]*)|("(?:\\.|[^"\\\n])*"?)|(\$[A-Za-z_]\w*)|\bsys\.(if|elif|else|for|while|func|return|break|continue|var|const|each|try|catch)\b|\bsys\.([a-z]\w*)|\b(true|false|benar|salah)\b|\b(\d+(?:\.\d+)?)\b|(->|==|!=|<=|>=|&&|\|\||\+\+|--|[+\-*\/%<>=!])|\b([atldp]_[A-Za-z]\w*)\b|&([A-Za-z_]\w*)|\b([A-Za-z_]\w*)(?=\()/g;
 function highlight(t){
  let r='',last=0,m;RE.lastIndex=0;
  while((m=RE.exec(t))){
   r+=esc(t.slice(last,m.index));
-  const cls=m[1]?'c':m[2]?'s':m[3]?'l':m[4]?'k':m[5]?'b':m[6]?'f':m[7]?'f':m[8]?'n':m[9]?'o':'v';
+  const cls=m[1]?'c':m[2]?'s':m[3]?'l':m[4]?'k':m[5]?'f':m[6]?'b':m[7]?'n':m[8]?'o':m[9]?'l':m[10]?'l':'f';
   r+='<span class="'+cls+'">'+esc(m[0])+'</span>';last=RE.lastIndex;if(m[0]==='')RE.lastIndex++}
  return r+esc(t.slice(last))+'\n'}
 function refresh(){
  const t=code.value;hl.innerHTML=highlight(t);
  const n=t.split('\n').length;let g='';for(let i=1;i<=n;i++)g+=(i===errLine?'<span class="e">'+i+'</span>':i)+'\n';gut.innerHTML=g;sync()}
 function sync(){hl.scrollTop=code.scrollTop;hl.scrollLeft=code.scrollLeft;gut.scrollTop=code.scrollTop}
-function save(){localStorage.setItem('helang14_src',code.value)}
+function save(){localStorage.setItem('helang20h_src',code.value)}
 code.addEventListener('input',()=>{errLine=0;$('tab').classList.add('mod');refresh();save()});
 code.addEventListener('scroll',sync);
 code.addEventListener('keydown',e=>{
- if(e.key==='Tab'){e.preventDefault();ins('  ')}
+ if((e.ctrlKey||e.metaKey)&&e.key==='/'){e.preventDefault();toggleComment()}
+ else if(e.key==='Tab'){e.preventDefault();ins('  ')}
  else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();go()}
- else if(e.key==='Enter'){const v=code.value,p=code.selectionStart,ls=v.lastIndexOf('\n',p-1)+1;const ind=(v.slice(ls,p).match(/^\s*/)||[''])[0];e.preventDefault();ins('\n'+ind)}
+ else if(e.key==='Enter'){const v=code.value,p=code.selectionStart,ls=v.lastIndexOf('\n',p-1)+1;const ind=(v.slice(ls,p).match(/^\s*/)||[''])[0];e.preventDefault();if(v[p-1]==='{'&&v[p]==='}')ins('\n'+ind+'  \n'+ind,ind.length+1);else ins('\n'+ind+(v[p-1]==='{'?'  ':''))}
  else if(e.key==='('||e.key==='"'){const pair=e.key==='('?')':'"';const a=code.selectionStart,b=code.selectionEnd;e.preventDefault();code.setRangeText(e.key+code.value.slice(a,b)+pair,a,b,'preserve');code.selectionStart=code.selectionEnd=a+1+(b-a);code.dispatchEvent(new Event('input'))}
 });
 function ins(s,back){const a=code.selectionStart,b=code.selectionEnd;code.setRangeText(s,a,b,'end');if(back){code.selectionStart=code.selectionEnd=code.selectionStart-back}code.dispatchEvent(new Event('input'));code.focus()}
-const KEYS=[['&#8677;','  ',0],['sys.stdout','sys.stdout()',1],['sys.stdin','sys.stdin()',0],['sys.var','sys.var("", )',4],['sys.const','sys.const("", )',4],['pakai sys.','pakai sys.',0],['@','@',0],['^','^',0],['::','::',0],['.','.',0],['(','(',0],[')',')',0],[',',',',0],['"','""',1],['[','[',0],[']',']',0],['~~','~~',0],['_','_',0],['++','++',0],['=','=',0],['!=','!=',0],['<','<',0],['>','>',0],['+','+',0],['-','-',0],['*','*',0],['/','/',0],['%','%',0]];
+const KEYS=[["&#8677;", "  "], ["sys.var", "sys.var(|)"], ["sys.const", "sys.const(|)"], ["sys.stdout", "sys.stdout(|)"], ["sys.stdin", "sys.stdin(\"|\" -> $)"], ["sys.if", "sys.if(|) -> {\n  \n}"], ["sys.elif", " sys.elif(|) -> {\n  \n}"], ["sys.else", " sys.else -> {\n  |\n}"], ["sys.for", "sys.for(sys.var(a_i, 1); $i <= |; i++) -> {\n  \n}"], ["sys.while", "sys.while(|) -> {\n  \n}"], ["sys.each", "sys.each(a_x in |) -> {\n  \n}"], ["sys.try", "sys.try -> {\n  |\n} sys.catch(t_e) -> {\n  \n}"], ["sys.func", "sys.func(nama(|) -> {\n  \n})"], ["sys.return", "sys.return |"], ["sys.assert", "sys.assert(|, \"\")"], ["sys.exit", "sys.exit()"], ["->", "->"], ["$", "$"], ["&", "&"], ["#", "#"], ["{", "{"], ["}", "}"], ["(", "("], [")", ")"], ["[", "["], ["]", "]"], [",", ","], [";", ";"], ["\"", "\"|\""], ["_", "_"], ["=", "="], ["==", "=="], ["!=", "!="], ["<", "<"], [">", ">"], ["+", "+"], ["-", "-"], ["*", "*"], ["/", "/"], ["%", "%"], ["&&", "&&"], ["||", "||"], ["!", "!"], ["++", "++"]];
 $('keys').innerHTML=KEYS.map((k,i)=>'<button data-i="'+i+'">'+(k[0].startsWith('&')?k[0]:esc(k[0]))+'</button>').join('');
 $('keys').addEventListener('mousedown',e=>e.preventDefault());
-$('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=KEYS[b.dataset.i];ins(k[1],k[2])});
-function ld(i){code.value=EX[i];errLine=0;$('out').textContent='';$('stat').textContent='siap';$('menu').style.display='none';refresh();save()}
+$('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=KEYS[b.dataset.i];const tp=k[1],mk=tp.indexOf('|');ins(tp.replace('|',''),mk<0?0:tp.length-1-mk)});
+function ld(i){code.value=EX[i];$('inptxt').value=EXIN[i]||'';$('inp').style.display=EXIN[i]?'block':'none';errLine=0;$('out').textContent='';$('stat').textContent='siap';$('menu').style.display='none';refresh();save()}
 function dl2(){$('menu').style.display='none';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([code.value],{type:'text/plain'}));a.download='main.hl';a.click()}
 $('fl').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{code.value=r.result;errLine=0;refresh();save()};r.readAsText(f);e.target.value=''});
-let fsz=+localStorage.getItem('helang14_fs')||14;
+function gotoLine(n){if(!n)return;const L=code.value.split('\n');let idx=0;for(let i=0;i<n-1&&i<L.length;i++)idx+=L[i].length+1;code.focus();code.setSelectionRange(idx,idx+(L[n-1]||'').length);const lh=parseFloat(getComputedStyle(code).lineHeight)||20;code.scrollTop=Math.max(0,(n-3)*lh);sync();updPos()}
+function bagi(){$('menu').style.display='none';const u=location.href.split('#')[0]+'#k='+btoa(unescape(encodeURIComponent(code.value)));if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(()=>{$('stat').textContent='tautan disalin ('+u.length+' karakter)'},()=>prompt('Salin tautan:',u))}else prompt('Salin tautan:',u)}
+function toggleComment(){const v=code.value;let a=code.selectionStart,b=code.selectionEnd;const s=v.lastIndexOf('\n',a-1)+1;let e=v.indexOf('\n',b);if(e<0)e=v.length;const ls=v.slice(s,e).split('\n');const all=ls.every(l=>/^\s*#/.test(l)||l.trim()==='');const out=ls.map(l=>l.trim()===''?l:all?l.replace(/^(\s*)# ?/,'$1'):l.replace(/^(\s*)/,'$1# ')).join('\n');code.setRangeText(out,s,e,'select');code.dispatchEvent(new Event('input'))}
+function tema(){const l=document.documentElement.classList.toggle('light');localStorage.setItem('helang20h_tema',l?'terang':'gelap');$('menu').style.display='none'}
+if(localStorage.getItem('helang20h_tema')==='terang')document.documentElement.classList.add('light');
+function updPos(){const v=code.value,pp=code.selectionStart,ls=v.slice(0,pp).split('\n');$('pos').textContent='Ln '+ls.length+', Kol '+(ls[ls.length-1].length+1)}
+['keyup','click','input','focus'].forEach(ev=>code.addEventListener(ev,updPos));
+let fsz=+localStorage.getItem('helang20h_fs')||14;
 function setFs(){const r=document.documentElement.style;r.setProperty('--fs',fsz+'px');r.setProperty('--lh',Math.round(fsz*1.45)+'px')}
-function fs(d){fsz=Math.min(22,Math.max(10,fsz+d));localStorage.setItem('helang14_fs',fsz);setFs();refresh();$('menu').style.display='none'}
+function fs(d){fsz=Math.min(22,Math.max(10,fsz+d));localStorage.setItem('helang20h_fs',fsz);setFs();refresh();$('menu').style.display='none'}
 setFs();
 function clr(){code.value='';errLine=0;$('menu').style.display='none';refresh();save()}
 function tm(e){e.stopPropagation();const m=$('menu');m.style.display=m.style.display==='block'?'none':'block'}
 function tinp(){const i=$('inp');i.style.display=i.style.display==='block'?'none':'block';$('menu').style.display='none'}
 document.addEventListener('click',()=>$('menu').style.display='none');
 
+
+
+class ExitSig{}
+class FuncRef{constructor(n){this.n=n}}
 class SErr extends Error{constructor(code,msg,line){super(code+': '+msg);this.code=code;this.line=line}}
-const KW=new Set(['rumus','misal','dalam','jika','maka','lain','benar','salah','dan','atau','bukan','pakai','sys']);
-const OPS2=['<-','<=','>=','!=','::','>>','++'];
-const NYAWA=2;
-function lex(src){
- const t=[];let i=0,line=1;const n=src.length;
+const TP={a:'angka',t:'teks',l:'logika',d:'daftar',p:'peta'};
+const typeOf=v=>v instanceof FuncRef?'fungsi':typeof v==='number'?'angka':typeof v==='string'?'teks':typeof v==='boolean'?'logika':Array.isArray(v)?'daftar':v instanceof Map?'peta':'kosong';
+function show(v,q){
+ if(typeof v==='string')return q?JSON.stringify(v):v;
+ if(Array.isArray(v))return '['+v.map(x=>show(x,true)).join(', ')+']';
+ if(v instanceof Map)return '{'+[...v].map(([k,x])=>show(k,true)+': '+show(x,true)).join(', ')+'}';
+ if(v instanceof FuncRef)return '&'+v.n;
+ if(v===null)return 'kosong';
+ return String(v)}
+function lex(src,line0){
+ const t=[];let i=0,line=line0||1,nl=true;const n=src.length;
+ const push=(k,v)=>{t.push({k,v,line,nl});nl=false};
  while(i<n){
   const c=src[i];
-  if(c==='\n'){line++;i++;continue}
+  if(c==='\n'){line++;i++;nl=true;continue}
   if(/\s/.test(c)){i++;continue}
-  if(c==='~'&&src[i+1]==='~'){while(i<n&&src[i]!=='\n')i++;continue}
-  if(/\d/.test(c)){let j=i;while(j<n&&/\d/.test(src[j]))j++;if(src[j]==='.'&&/\d/.test(src[j+1]||'')){j++;while(j<n&&/\d/.test(src[j]))j++}t.push({k:'num',v:Number(src.slice(i,j)),line});i=j;continue}
-  if(c==='"'){let j=i+1,s='',ok=false;
+  if(c==='#'){while(i<n&&src[i]!=='\n')i++;continue}
+  if(/\d/.test(c)){let j=i;while(j<n&&/\d/.test(src[j]))j++;if(src[j]==='.'&&/\d/.test(src[j+1]||'')){j++;while(j<n&&/\d/.test(src[j]))j++}push('num',Number(src.slice(i,j)));i=j;continue}
+  if(c==='"'){let j=i+1,s='',ok=false;const parts=[];
    while(j<n&&src[j]!=='\n'){const d=src[j];
     if(d==='"'){ok=true;j++;break}
-    if(d==='\\'){const e=src[j+1];const m={n:'\n',t:'\t','"':'"','\\':'\\'};if(!(e in m))throw new SErr('SG001',"escape tidak dikenal '\\"+e+"'",line);s+=m[e];j+=2;continue}
+    if(d==='\\'){const e=src[j+1];const m={n:'\n',t:'\t','"':'"','\\':'\\','{':'{','}':'}'};if(!(e in m))throw new SErr('HE101',"escape tidak dikenal '\\"+e+"'",line);s+=m[e];j+=2;continue}
+    if(d==='{'){let dp=1,k=j+1;while(k<n&&dp>0&&src[k]!=='\n'){if(src[k]==='{')dp++;else if(src[k]==='}')dp--;k++}
+     if(dp)throw new SErr('HE101',"interpolasi '{' tidak ditutup dengan '}' (tulis \\{ untuk kurung literal)",line);
+     parts.push(s);s='';parts.push({expr:src.slice(j+1,k-1),line});j=k;continue}
     s+=d;j++}
-   if(!ok)throw new SErr('SG001','teks tidak ditutup dengan "',line);
-   t.push({k:'str',v:s,line});i=j;continue}
-  if(/[A-Za-z_]/.test(c)){let j=i;while(j<n&&/\w/.test(src[j]))j++;const w=src.slice(i,j);
-   if(/[A-Z]/.test(w[0]))throw new SErr('SG001',"nama '"+w+"' harus diawali huruf kecil",line);
-   t.push({k:KW.has(w)?'kw':'id',v:w,line});i=j;continue}
+   if(!ok)throw new SErr('HE101','teks tidak ditutup dengan "',line);
+   if(parts.length){parts.push(s);push('istr',parts)}else push('str',s);i=j;continue}
+  if(c==='$'){let j=i+1;while(j<n&&/\w/.test(src[j]))j++;if(j===i+1)throw new SErr('HE101',"'$' harus diikuti nama variabel",line);push('var',src.slice(i+1,j));i=j;continue}
+  if(/[A-Za-z_]/.test(c)){let j=i;while(j<n&&/\w/.test(src[j]))j++;push('id',src.slice(i,j));i=j;continue}
   const two=src.slice(i,i+2);
-  if(OPS2.includes(two)){t.push({k:'op',v:two,line});i+=2;continue}
-  if('+-*/%<>=^(),.[]@'.includes(c)){t.push({k:'op',v:c,line});i++;continue}
-  throw new SErr('SG001',"karakter tidak dikenal '"+c+"'",line)}
- t.push({k:'eof',v:'<akhir>',line});return t}
+  if(['->','==','!=','<=','>=','&&','||','++','--','+=','-=','*=','/='].includes(two)){push('op',two);i+=2;continue}
+  if('+-*/%<>=!(){}[],;.:&'.includes(c)){push('op',c);i++;continue}
+  throw new SErr('HE101',"karakter tidak dikenal '"+c+"'",line)}
+ t.push({k:'eof',v:'<akhir>',line,nl:true});return t}
 
-const BIN=new Set(['+','-','*','/','%','<','>','<=','>=','=','!=','++']);
 class Parser{
  constructor(t){this.t=t;this.i=0}
  get c(){return this.t[this.i]}
- prevLine(){return this.i?this.t[this.i-1].line:1}
  isOp(v){return this.c.k==='op'&&this.c.v===v}
- isKw(v){return this.c.k==='kw'&&this.c.v===v}
- op(v,code){if(this.isOp(v)){this.i++;return}throw new SErr(code||'SG003',"diharapkan '"+v+"' tetapi ditemukan '"+this.c.v+"'",v==='.'?this.prevLine():this.c.line)}
- kw(v){if(this.isKw(v)){this.i++;return}throw new SErr('SG005',"diharapkan kata kunci '"+v+"' tetapi ditemukan '"+this.c.v+"'",this.c.line)}
- id(){if(this.c.k!=='id')throw new SErr('SG006',"diharapkan nama tetapi ditemukan '"+this.c.v+"'",this.c.line);return this.t[this.i++].v}
- program(){const stmts=[],funcs={};
-  if(!this.isKw('pakai'))throw new SErr('SG601',"modul sys wajib dipakai: awali program dengan 'pakai sys.'",this.c.line);
-  this.i++;if(!this.isKw('sys'))throw new SErr('SG605',"modul '"+this.c.v+"' tidak dikenal (hanya ada: sys)",this.c.line);this.i++;this.op('.');
-  while(this.c.k!=='eof'){const s=this.stmt();if(s.t==='def'){if(funcs[s.name])throw new SErr('SG102',"rumus '"+s.name+"' sudah ada",s.line);funcs[s.name]=s}else stmts.push(s)}
-  return {stmts,funcs}}
+ eatOp(v){if(this.isOp(v)){this.i++;return true}return false}
+ op(v){if(this.eatOp(v))return;throw new SErr('HE102',"diharapkan '"+v+"' tetapi ditemukan '"+this.c.v+"'",this.c.line)}
+ idv(w){const c=this.c;if(c.k!=='id')throw new SErr('HE102',"diharapkan "+(w||'nama')+" tetapi ditemukan '"+c.v+"'",c.line);this.i++;return c.v}
+ isSys(m,o){const a=this.t[this.i+(o||0)],b=this.t[this.i+(o||0)+1],c=this.t[this.i+(o||0)+2];return a.k==='id'&&a.v==='sys'&&b.k==='op'&&b.v==='.'&&c&&c.k==='id'&&c.v===m}
+ semi(){while(this.eatOp(';'));}
+ program(){const body=[],funcs={};
+  this.semi();
+  while(this.c.k!=='eof'){
+   if(this.isSys('func')){const f=this.func();if(funcs[f.name])throw new SErr('HE202',"fungsi '"+f.name+"' sudah ada",f.line);funcs[f.name]=f}
+   else body.push(this.stmt());
+   this.semi()}
+  return {body,funcs}}
+ block(){this.op('->');this.op('{');const s=[];this.semi();
+  while(!this.isOp('}')){if(this.c.k==='eof')throw new SErr('HE102',"'}' belum ditutup",this.c.line);s.push(this.stmt());this.semi()}
+  this.i++;return s}
+ func(){const line=this.c.line;this.i+=3;this.op('(');const name=this.idv('nama fungsi');this.op('(');const params=[];
+  if(!this.isOp(')')){do{const p=this.idv('nama parameter');const m=/^([atldp])_(\w+)$/.exec(p);params.push(m?{name:m[2],ty:TP[m[1]]}:{name:p,ty:null})}while(this.eatOp(','))}
+  this.op(')');const body=this.block();this.op(')');return {t:'func',name,params,body,line}}
+ decl(){const line=this.c.line;this.op('(');const nm=this.idv('nama variabel');const m=/^([atldp])_([A-Za-z]\w*)$/.exec(nm);
+  if(!m)throw new SErr('HE201',"nama '"+nm+"' harus berawalan tipe: a_ (angka), t_ (teks), l_ (logika), d_ (daftar), p_ (peta)",line);
+  let init=null;if(this.eatOp(','))init=this.expr();this.op(')');return {t:'decl',ty:TP[m[1]],name:m[2],init,line}}
  stmt(){const c=this.c,line=c.line;
-  if(this.isKw('rumus')){this.i++;const name=this.id();this.op('(');const ps=[];
-   if(!this.isOp(')')){do{const p=this.id();if(ps.includes(p))throw new SErr('SG102',"parameter '"+p+"' ganda",line);ps.push(p)}while(this.isOp(',')&&++this.i)}
-   this.op(')');this.op('::');const body=this.expr();this.op('.');return {t:'def',name,ps,body,line}}
-  if(this.isKw('pakai'))throw new SErr('SG605',"'pakai' hanya boleh sekali, di awal program",line);
-  if(this.isOp('>>')||(c.k==='id'&&this.t[this.i+1].k==='op'&&this.t[this.i+1].v==='<-'))throw new SErr('SG602',"sintaks 1.2 dihapus: gunakan sys.stdout(x). dan sys.var(\"nama\", x).",line);
-  if(this.isKw('sys')){const nx=this.t[this.i+2];
-   if(nx&&(nx.v==='var'||nx.v==='const')){const sv=this.sysvar();this.op('.');return {t:sv.kind==='const'?'constdef':'bind',name:sv.key,e:sv.e,line}}
-   const e=this.expr();this.op('.');return {t:'expr',e,line}}
-  throw new SErr('SG002',"kalimat tidak dikenal, dimulai dari '"+c.v+"'",line)}
- sysvar(){const line=this.c.line;this.kw('sys');this.op('.');const kind=this.id();if(kind!=='var'&&kind!=='const')throw new SErr('SG606','sys.'+kind+' tidak ada (tersedia: stdout, stdin, var, const)',line);this.op('(');
-  if(this.c.k!=='str'||!/^[a-z]\w*$/.test(this.c.v))throw new SErr('SG604','key sys.var harus teks literal berupa nama yang valid, mis. "a_x"',this.c.line);
-  const key=this.c.v;this.i++;this.op(',');const e=this.expr();this.op(')');return {key,e,line,kind}}
- expr(){const l=this.operand();const c=this.c;
-  if((c.k==='op'&&BIN.has(c.v))||(c.k==='kw'&&(c.v==='dan'||c.v==='atau'))){this.i++;const r=this.expr();return {t:'bin',op:c.v,l,r,line:c.line}}
+  if(c.k==='id'&&(c.v==='pakai'||c.v==='rumus'||c.v==='misal'))throw new SErr('HE105',"sintaks HeLang 1.x ('"+c.v+"') tidak berlaku di 2.0; gunakan sys.var, sys.func, dan seterusnya",line);
+  if(this.isSys('func'))throw new SErr('HE104','sys.func hanya boleh di tingkat atas program',line);
+  if(c.k==='id'&&c.v==='sys'){
+   const start=this.i;this.i+=2;const m=this.idv('anggota sys');
+   switch(m){
+    case 'var':return this.decl();
+    case 'if':{const conds=[];this.op('(');let cond=this.expr();this.op(')');conds.push({cond,body:this.block()});
+     while(this.isSys('elif')){this.i+=3;this.op('(');cond=this.expr();this.op(')');conds.push({cond,body:this.block()})}
+     let els=null;if(this.isSys('else')){this.i+=3;els=this.block()}
+     return {t:'if',conds,els,line}}
+    case 'elif':case 'else':throw new SErr('HE106','sys.'+m+' harus mengikuti sys.if atau sys.elif',line);
+    case 'while':{this.op('(');const cond=this.expr();this.op(')');return {t:'while',cond,body:this.block(),line}}
+    case 'for':{this.op('(');let init=null,cond=null,step=null;
+     if(!this.isOp(';'))init=this.isSys('var')?(this.i+=3,this.decl()):this.simple();this.op(';');
+     if(!this.isOp(';'))cond=this.expr();this.op(';');
+     if(!this.isOp(')'))step=this.simple();this.op(')');
+     return {t:'for',init,cond,step,body:this.block(),line}}
+    case 'return':{let e=null;const n=this.c;if(!(n.k==='eof'||n.nl||this.isOp('}')||this.isOp(';')))e=this.expr();return {t:'return',e,line}}
+    case 'const':{const d=this.decl();if(!d.init)throw new SErr('HE102','sys.const butuh nilai: sys.const(a_max, 10)',line);d.konst=true;return d}
+    case 'each':{this.op('(');const nm=this.idv('nama variabel');const mm=/^([atldp])_(\w+)$/.exec(nm);if(!(this.c.k==='id'&&this.c.v==='in'))throw new SErr('HE102',"diharapkan 'in' tetapi ditemukan '"+this.c.v+"'",this.c.line);this.i++;const iter=this.expr();this.op(')');
+     return {t:'each',name:mm?mm[2]:nm,ty:mm?TP[mm[1]]:null,iter,body:this.block(),line}}
+    case 'try':{const body=this.block();if(!this.isSys('catch'))throw new SErr('HE108','sys.try harus diikuti sys.catch(nama)',this.c.line);this.i+=3;this.op('(');const nm=this.idv('nama variabel galat');const mm=/^([atldp])_(\w+)$/.exec(nm);this.op(')');
+     return {t:'try',body,name:mm?mm[2]:nm,ty:mm?TP[mm[1]]:null,handler:this.block(),line}}
+    case 'catch':throw new SErr('HE106','sys.catch harus mengikuti sys.try',line);
+    case 'break':return {t:'break',line};
+    case 'continue':return {t:'continue',line};
+    default:this.i=start;const e=this.expr();return {t:'exprstmt',e,line}}}
+  if(c.k==='var'||c.k==='id')return this.simple();
+  throw new SErr('HE103',"pernyataan tidak dikenal di '"+c.v+"'",line)}
+ simple(){const line=this.c.line;
+  if(this.c.k==='id'&&this.c.v==='sys'){const e=this.expr();return {t:'exprstmt',e,line}}
+  const lhs=this.postfix();const c=this.c;
+  if(c.k==='op'&&['=','+=','-=','*=','/='].includes(c.v)){if(lhs.t!=='var'&&lhs.t!=='index')throw new SErr('HE103','sisi kiri penugasan harus variabel atau elemen',line);this.i++;return {t:'assign',target:lhs,op:c.v,e:this.expr(),line}}
+  if(c.k==='op'&&(c.v==='++'||c.v==='--')&&!c.nl){if(lhs.t!=='var')throw new SErr('HE103',c.v+' hanya untuk variabel',line);this.i++;return {t:'incdec',name:lhs.name,d:c.v==='++'?1:-1,line}}
+  if(lhs.t==='call')return {t:'exprstmt',e:lhs,line};
+  throw new SErr('HE103','ekspresi tidak bisa berdiri sendiri sebagai pernyataan',line)}
+ expr(){return this.lvl(0)}
+ lvl(k){
+  const L=[['||'],['&&'],['==','!='],['<','>','<=','>='],['+','-'],['*','/','%']];
+  if(k>=L.length)return this.un();
+  let l=this.lvl(k+1);
+  while(this.c.k==='op'&&L[k].includes(this.c.v)&&!(this.c.nl&&(this.c.v==='+'||this.c.v==='-'))){const o=this.c;this.i++;const r=this.lvl(k+1);l={t:'bin',op:o.v,l,r,line:o.line}}
   return l}
- operand(){const c=this.c,line=c.line;
-  if(c.k==='num'&&c.v!==0&&c.v!==1)throw new SErr('SG401',"angka mentah hanya boleh 0 dan 1 (ditemukan "+c.v+"); bangun angka lain dengan operasi",line);
+ un(){const c=this.c;if(c.k==='op'&&(c.v==='!'||c.v==='-')){this.i++;return {t:'un',op:c.v,e:this.un(),line:c.line}}return this.postfix()}
+ postfix(){let e=this.prim();
+  while(this.isOp('[')&&!this.c.nl){const line=this.c.line;this.i++;const idx=this.expr();this.op(']');e={t:'index',obj:e,idx,line}}
+  return e}
+ args(){const a=[];if(!this.isOp(')')){do{a.push(this.expr())}while(this.eatOp(','))}this.op(')');return a}
+ prim(){const c=this.c,line=c.line;
   if(c.k==='num'||c.k==='str'){this.i++;return {t:'lit',v:c.v}}
-  if(c.k==='kw'&&(c.v==='benar'||c.v==='salah')){this.i++;return {t:'lit',v:c.v==='benar'}}
-  if(this.isOp('-')){this.i++;return {t:'neg',e:this.operand(),line}}
-  if(this.isKw('bukan')){this.i++;return {t:'not',e:this.operand(),line}}
-  if(this.isOp('[')){this.i++;const items=[];if(!this.isOp(']')){do{items.push(this.expr())}while(this.isOp(',')&&++this.i)}this.op(']');return {t:'list',items,line}}
-  if(this.isOp('(')){this.i++;const e=this.expr();this.op(')');return e}
-  if(this.isKw('jika')){this.i++;const cond=this.expr();this.kw('maka');const a=this.expr();this.kw('lain');const b=this.expr();return {t:'if',cond,a,b,line}}
-  if(this.isKw('sys')){this.i++;this.op('.');const m=this.id();
-   if(m==='var')throw new SErr('SG603',"sys.var hanya boleh sebagai kalimat atau di dalam 'misal'",line);
-   if(m==='const')throw new SErr('SG702','sys.const hanya boleh sebagai kalimat tingkat atas',line);
-   if(m!=='stdout'&&m!=='stdin')throw new SErr('SG606',"sys."+m+" tidak ada (tersedia: stdout, stdin, var, const)",line);
-   this.op('(');const args=[];if(!this.isOp(')'))args.push(this.expr());this.op(')');
-   if(args.length!==(m==='stdout'?1:0))throw new SErr('SG103',"sys."+m+" butuh "+(m==='stdout'?1:0)+" argumen",line);
-   return {t:'sys',m,args,line}}
-  if(this.isKw('misal')){this.i++;const sv=this.sysvar();if(sv.kind!=='var')throw new SErr('SG702','sys.const hanya boleh sebagai kalimat tingkat atas',line);this.kw('dalam');const body=this.expr();return {t:'let',name:sv.key,e:sv.e,body,line}}
-  if(this.isOp('^')){this.i++;return {t:'borrow',name:this.id(),line}}
-  if(this.isOp('@')){this.i++;return {t:'cref',name:this.id(),line}}
-  if(c.k==='id'){this.i++;if(this.isOp('(')){this.i++;const args=[];if(!this.isOp(')')){do{args.push(this.expr())}while(this.isOp(',')&&++this.i)}this.op(')');return {t:'call',name:c.v,args,line}}return {t:'var',name:c.v,line}}
-  throw new SErr('SG004',"ekspresi tidak valid di '"+c.v+"'",line)}
+  if(c.k==='var'){this.i++;return {t:'var',name:c.v,line}}
+  if(c.k==='istr'){this.i++;return {t:'istr',parts:c.v.map(x=>{if(typeof x==='string')return x;const sp=new Parser(lex(x.expr,x.line));const e=sp.expr();if(sp.c.k!=='eof')throw new SErr('HE102',"interpolasi tidak valid: '"+x.expr+"'",x.line);return {e}}),line}}
+  if(c.k==='op'&&c.v==='&'){this.i++;return {t:'fref',name:this.idv('nama fungsi'),line}}
+  if(c.k==='op'&&c.v==='('){this.i++;const e=this.expr();this.op(')');return e}
+  if(c.k==='op'&&c.v==='['){this.i++;const items=[];if(!this.isOp(']')){do{items.push(this.expr())}while(this.eatOp(','))}this.op(']');return {t:'list',items,line}}
+  if(c.k==='op'&&c.v==='{'){this.i++;const pairs=[];if(!this.isOp('}')){do{const k=this.expr();this.op(':');pairs.push([k,this.expr()])}while(this.eatOp(','))}this.op('}');return {t:'map',pairs,line}}
+  if(c.k==='id'){
+   if(c.v==='true'||c.v==='benar'){this.i++;return {t:'lit',v:true}}
+   if(c.v==='false'||c.v==='salah'){this.i++;return {t:'lit',v:false}}
+   if(c.v==='sys'){this.i++;this.op('.');const m=this.idv('anggota sys');
+    if(['var','const','if','elif','else','for','while','func','return','break','continue','each','try','catch'].includes(m))throw new SErr('HE107','sys.'+m+' hanya boleh sebagai pernyataan',line);
+    this.op('(');
+    if(m==='stdin'){let prompt=null,target=null;if(!this.isOp(')')&&!this.isOp('->'))prompt=this.expr();
+     if(this.eatOp('->')){const tk=this.c;if(tk.k!=='var'&&tk.k!=='id')throw new SErr('HE102',"setelah '->' diharapkan nama variabel, mis. $name",tk.line);this.i++;target=tk.v}
+     this.op(')');return {t:'stdin',prompt,target,line}}
+    return {t:'sys',m,args:this.args(),line}}
+   this.i++;if(this.isOp('(')&&!this.c.nl){this.i++;return {t:'call',name:c.v,args:this.args(),line}}
+   return {t:'var',name:c.v,line}}
+  throw new SErr('HE102',"ekspresi tidak valid di '"+c.v+"'",line)}
 }
-const tn=v=>Array.isArray(v)?'daftar':typeof v==='number'?'angka':typeof v==='string'?'teks':'logika';
-const show=v=>Array.isArray(v)?'['+v.map(x=>typeof x==='string'?'"'+x+'"':show(x)).join(', ')+']':typeof v==='boolean'?(v?'benar':'salah'):String(v);
 
 function execute(src,io){
- const prog=new Parser(lex(src)).program();let steps=0,depth=0;const consts=new Map();
- const tick=l=>{if(++steps>2000000)throw new SErr('SG900','batas langkah terlampaui (rekursi tak berujung?)',l)};
- const find=(env,name)=>{for(let i=env.length-1;i>=0;i--)if(env[i].has(name))return env[i].get(name);return null};
- const PF={angka:'a_',teks:'t_',logika:'l_',daftar:'d_'};
- const pref=(name,val,line)=>{const p=PF[tn(val)];if(!name.startsWith(p))throw new SErr('SG501',"nilai bertipe "+tn(val)+" harus diberi nama berawalan '"+p+"' (bukan '"+name+"')",line)};
- const declare=(env,name,val,line)=>{pref(name,val,line);if(consts.has(name))throw new SErr('SG102',"nama '"+name+"' sudah dipakai sebagai konstanta",line);if(find(env,name))throw new SErr('SG102',"nama '"+name+"' sudah dipakai (shadowing dilarang)",line);env[env.length-1].set(name,{val,used:false,lives:NYAWA})};
- const sweep=(scope,line)=>{for(const [k,v] of scope)if(!v.used)throw new SErr('SG203',"sampah: variabel '"+k+"' tidak pernah dikonsumsi sampai akhir lingkup",line)};
- const num=(v,op,l)=>{if(typeof v!=='number')throw new SErr('SG301',"operator '"+op+"' butuh angka, bukan "+tn(v),l);return v};
- const bool=(v,op,l)=>{if(typeof v!=='boolean')throw new SErr('SG301',"'"+op+"' butuh logika, bukan "+tn(v),l);return v};
- const dl=(v,n,l)=>{if(!Array.isArray(v))throw new SErr('SG301',n+'() butuh daftar, bukan '+tn(v),l);return v};
- const ts=(v,n,l)=>{if(typeof v!=='string')throw new SErr('SG301',n+'() butuh teks, bukan '+tn(v),l);return v};
- const B={
-  teks:(a,l)=>show(a[0]),akar:(a,l)=>Math.sqrt(num(a[0],'akar',l)),bulat:(a,l)=>Math.floor(num(a[0],'bulat',l)),
-  panjang:(a,l)=>{if(typeof a[0]!=='string')throw new SErr('SG301','panjang butuh teks',l);return a[0].length},
-  angka:(a,l)=>{const x=Number(a[0]);if(typeof a[0]!=='string'||a[0].trim()===''||isNaN(x))throw new SErr('SG303',"tidak bisa mengubah menjadi angka",l);return x},
-  buang:(a)=>a[1],
-  besar:(a,l)=>ts(a[0],'besar',l).toUpperCase(),
-  kecil:(a,l)=>ts(a[0],'kecil',l).toLowerCase(),
-  potong:(a,l)=>{const t=ts(a[0],'potong',l),i=num(a[1],'potong',l),j=num(a[2],'potong',l);if(!Number.isInteger(i)||!Number.isInteger(j)||i<0||j<i||j>t.length)throw new SErr('SG305','potong(t, i, j) di luar jangkauan (panjang teks '+t.length+')',l);return t.slice(i,j)},
-  huruf:(a,l)=>{const t=ts(a[0],'huruf',l),i=num(a[1],'huruf',l);if(!Number.isInteger(i)||i<0||i>=t.length)throw new SErr('SG305','huruf(t, i) di luar jangkauan (panjang teks '+t.length+')',l);return t[i]},
-  cari:(a,l)=>ts(a[0],'cari',l).indexOf(ts(a[1],'cari',l)),
-  pisah:(a,l)=>{const s=ts(a[1],'pisah',l);if(s==='')throw new SErr('SG305','pemisah pisah() tidak boleh kosong',l);return ts(a[0],'pisah',l).split(s)},
-  rangkai:(a,l)=>{const d=dl(a[0],'rangkai',l);for(const x of d)if(typeof x!=='string')throw new SErr('SG301','rangkai() butuh daftar berisi teks saja',l);return d.join(ts(a[1],'rangkai',l))},
-  kosong:(a,l)=>dl(a[0],'kosong',l).length===0,
-  ukuran:(a,l)=>dl(a[0],'ukuran',l).length,
-  kepala:(a,l)=>{if(!dl(a[0],'kepala',l).length)throw new SErr('SG304','kepala() dari daftar kosong',l);return a[0][0]},
-  ekor:(a,l)=>{if(!dl(a[0],'ekor',l).length)throw new SErr('SG304','ekor() dari daftar kosong',l);return a[0].slice(1)},
-  sambung:(a,l)=>[a[0]].concat(dl(a[1],'sambung',l)),
-  gabung:(a,l)=>dl(a[0],'gabung',l).concat(dl(a[1],'gabung',l)),
-  balik:(a,l)=>dl(a[0],'balik',l).slice().reverse()};
- const arity={teks:1,akar:1,bulat:1,panjang:1,angka:1,buang:2,besar:1,kecil:1,potong:3,huruf:2,cari:2,pisah:2,rangkai:2,kosong:1,ukuran:1,kepala:1,ekor:1,sambung:2,gabung:2,balik:1};
- function ev(e,env){
+ const prog=new Parser(lex(src)).program();let steps=0,depth=0;
+ const tick=l=>{if(++steps>3000000)throw new SErr('HE900','batas langkah terlampaui (perulangan tak berujung?)',l)};
+ class Scope{constructor(p){this.p=p;this.v=new Map()}
+  find(n){for(let s=this;s;s=s.p)if(s.v.has(n))return s.v.get(n);return null}}
+ const G=new Scope(null);
+ const defv={angka:()=>0,teks:()=>'',logika:()=>false,daftar:()=>[],peta:()=>new Map()};
+ const chk=(ty,v,name,line)=>{if(ty&&typeOf(v)!==ty)throw new SErr('HE301',"variabel '"+name+"' bertipe "+ty+", tidak bisa diisi "+typeOf(v)+" ("+show(v,true)+")",line)};
+ const num=(v,o,l)=>{if(typeof v!=='number')throw new SErr('HE301',"operator '"+o+"' butuh angka, bukan "+typeOf(v),l);return v};
+ const bl=(v,w,l)=>{if(typeof v!=='boolean')throw new SErr('HE301',w+' harus bertipe logika, bukan '+typeOf(v),l);return v};
+ const lst=(v,n,l)=>{if(!Array.isArray(v))throw new SErr('HE301','sys.'+n+' butuh daftar, bukan '+typeOf(v),l);return v};
+ const txt=(v,n,l)=>{if(typeof v!=='string')throw new SErr('HE301','sys.'+n+' butuh teks, bukan '+typeOf(v),l);return v};
+ const LIB={
+  len:[1,(a,l)=>typeof a[0]==='string'||Array.isArray(a[0])?a[0].length:a[0] instanceof Map?a[0].size:(()=>{throw new SErr('HE301','sys.len butuh teks, daftar, atau peta',l)})()],
+  str:[1,a=>show(a[0])],
+  num:[1,(a,l)=>{if(typeof a[0]==='number')return a[0];const s=txt(a[0],'num',l);const x=Number(s);if(s.trim()===''||isNaN(x))throw new SErr('HE303',"'"+s+"' tidak bisa diubah menjadi angka",l);return x}],
+  upper:[1,(a,l)=>txt(a[0],'upper',l).toUpperCase()],
+  lower:[1,(a,l)=>txt(a[0],'lower',l).toLowerCase()],
+  split:[2,(a,l)=>txt(a[0],'split',l).split(txt(a[1],'split',l))],
+  join:[2,(a,l)=>lst(a[0],'join',l).map(x=>show(x)).join(txt(a[1],'join',l))],
+  substr:[3,(a,l)=>txt(a[0],'substr',l).slice(num(a[1],'substr',l),num(a[2],'substr',l))],
+  push:[2,(a,l)=>{lst(a[0],'push',l).push(a[1]);return a[0]}],
+  pop:[1,(a,l)=>{if(!lst(a[0],'pop',l).length)throw new SErr('HE304','sys.pop pada daftar kosong',l);return a[0].pop()}],
+  keys:[1,(a,l)=>{if(!(a[0] instanceof Map))throw new SErr('HE301','sys.keys butuh peta',l);return [...a[0].keys()]}],
+  has:[2,(a,l)=>{if(a[0] instanceof Map)return a[0].has(a[1]);if(typeof a[0]==='string')return a[0].includes(txt(a[1],'has',l));return lst(a[0],'has',l).includes(a[1])}],
+  range:[2,(a,l)=>{const x=num(a[0],'range',l),y=num(a[1],'range',l);const r=[];for(let i=x;i<y;i++)r.push(i);return r}],
+  type:[1,a=>typeOf(a[0])],
+  sqrt:[1,(a,l)=>Math.sqrt(num(a[0],'sqrt',l))],
+  floor:[1,(a,l)=>Math.floor(num(a[0],'floor',l))],
+  abs:[1,(a,l)=>Math.abs(num(a[0],'abs',l))],
+  assert:[2,(a,l)=>{if(typeof a[0]!=='boolean')throw new SErr('HE301','sys.assert butuh kondisi logika, bukan '+typeOf(a[0]),l);if(!a[0])throw new SErr('HE307','asersi gagal: '+show(a[1]),l);return true}],
+  exit:[0,()=>{throw new ExitSig()}],
+  throw:[1,(a,l)=>{throw new SErr('HE309',show(a[0]),l)}],
+  map:[2,(a,l)=>{const f=fr(a[0],l);return lst(a[1],'map',l).map(x=>invoke(f,[x],l))}],
+  filter:[2,(a,l)=>{const f=fr(a[0],l);return lst(a[1],'filter',l).filter(x=>{const r=invoke(f,[x],l);return bl(r,'hasil fungsi sys.filter',l)})}],
+  reduce:[3,(a,l)=>{const f=fr(a[0],l);let acc=a[1];for(const x of lst(a[2],'reduce',l))acc=invoke(f,[acc,x],l);return acc}],
+  sort:[1,(a,l)=>{const d=lst(a[0],'sort',l).slice();if(!d.every(x=>typeof x===typeof d[0]&&(typeof x==='number'||typeof x==='string')))throw new SErr('HE301','sys.sort butuh daftar angka saja atau teks saja',l);return d.sort((x,y)=>x<y?-1:x>y?1:0)}],
+  reverse:[1,(a,l)=>typeof a[0]==='string'?[...a[0]].reverse().join(''):lst(a[0],'reverse',l).slice().reverse()],
+  unique:[1,(a,l)=>{const d=lst(a[0],'unique',l);for(const x of d)if(typeof x==='object')throw new SErr('HE301','sys.unique hanya untuk angka, teks, atau logika',l);return d.filter((x,i)=>d.indexOf(x)===i)}],
+  slice:[3,(a,l)=>{const o=a[0];if(!Array.isArray(o)&&typeof o!=='string')throw new SErr('HE301','sys.slice butuh daftar atau teks',l);const i=num(a[1],'slice',l),j=num(a[2],'slice',l);if(!Number.isInteger(i)||!Number.isInteger(j)||i<0||j<i||j>o.length)throw new SErr('HE304','sys.slice('+i+', '+j+') di luar jangkauan (panjang '+o.length+')',l);return o.slice(i,j)}],
+  sum:[1,(a,l)=>lst(a[0],'sum',l).reduce((x,y)=>x+num(y,'sum',l),0)],
+  max:[[1,2],(a,l)=>a.length===2?Math.max(num(a[0],'max',l),num(a[1],'max',l)):(lst(a[0],'max',l).length?Math.max(...a[0].map(x=>num(x,'max',l))):(()=>{throw new SErr('HE304','sys.max pada daftar kosong',l)})())],
+  min:[[1,2],(a,l)=>a.length===2?Math.min(num(a[0],'min',l),num(a[1],'min',l)):(lst(a[0],'min',l).length?Math.min(...a[0].map(x=>num(x,'min',l))):(()=>{throw new SErr('HE304','sys.min pada daftar kosong',l)})())],
+  round:[1,(a,l)=>Math.round(num(a[0],'round',l))],
+  trim:[1,(a,l)=>txt(a[0],'trim',l).trim()],
+  replace:[3,(a,l)=>{const s=txt(a[1],'replace',l);if(s==='')throw new SErr('HE301','teks yang dicari sys.replace tidak boleh kosong',l);return txt(a[0],'replace',l).split(s).join(txt(a[2],'replace',l))}],
+  startswith:[2,(a,l)=>txt(a[0],'startswith',l).startsWith(txt(a[1],'startswith',l))],
+  endswith:[2,(a,l)=>txt(a[0],'endswith',l).endsWith(txt(a[1],'endswith',l))],
+  index:[2,(a,l)=>typeof a[0]==='string'?a[0].indexOf(txt(a[1],'index',l)):lst(a[0],'index',l).indexOf(a[1])],
+  repeat:[2,(a,l)=>{const n=num(a[1],'repeat',l);if(!Number.isInteger(n)||n<0||n>1000)throw new SErr('HE304','sys.repeat: n harus bulat 0 sampai 1000',l);return txt(a[0],'repeat',l).repeat(n)}],
+  pow:[2,(a,l)=>Math.pow(num(a[0],'pow',l),num(a[1],'pow',l))]};
+ const lev=(a,b)=>{const m=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)m[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]};
+ const sug=(name,c)=>{let best=null,bd=3;for(const x of c){if(x===name)continue;const d=lev(name,x);if(d<bd){bd=d;best=x}}return best?". Maksud Anda '"+best+"'?":''};
+ const scopeNames=sc=>{const r=[];for(let s=sc;s;s=s.p)r.push(...s.v.keys());return r};
+ function lookup(sc,name,line){const v=sc.find(name);if(!v)throw new SErr('HE203',"variabel '"+name+"' belum dideklarasikan"+sug(name,scopeNames(sc)),line);return v}
+ const fr=(v,l)=>{if(!(v instanceof FuncRef))throw new SErr('HE301','butuh fungsi sebagai &nama, bukan '+typeOf(v),l);return prog.funcs[v.n]};
+ function arith(o,a,b,l){
+  if(o==='+'){if(typeof a==='number'&&typeof b==='number')return a+b;if(typeof a==='string'||typeof b==='string')return show(a)+show(b);throw new SErr('HE301',"operator '+' tidak bisa untuk "+typeOf(a)+" dan "+typeOf(b),l)}
+  if(['<','>','<=','>='].includes(o)){if(typeof a==='string'&&typeof b==='string'){return o==='<'?a<b:o==='>'?a>b:o==='<='?a<=b:a>=b}
+   num(a,o,l);num(b,o,l);return o==='<'?a<b:o==='>'?a>b:o==='<='?a<=b:a>=b}
+  num(a,o,l);num(b,o,l);
+  switch(o){case '-':return a-b;case '*':return a*b;
+   case '/':if(b===0)throw new SErr('HE302','pembagian dengan nol',l);return a/b;
+   case '%':if(b===0)throw new SErr('HE302','pembagian dengan nol',l);return a%b}}
+ function idx(o,i,l){
+  if(Array.isArray(o)||typeof o==='string'){if(typeof i!=='number'||!Number.isInteger(i)||i<0||i>=o.length)throw new SErr('HE304','indeks '+show(i,true)+' di luar jangkauan (panjang '+o.length+')',l);return i}
+  if(o instanceof Map){if(typeof i!=='string'&&typeof i!=='number')throw new SErr('HE301','kunci peta harus teks atau angka',l);return i}
+  throw new SErr('HE301','tidak bisa memakai [ ] pada '+typeOf(o),l)}
+ function ev(e,sc){
   tick(e.line);
   switch(e.t){
    case 'lit':return e.v;
-   case 'var':{const v=find(env,e.name);if(!v)throw new SErr('SG101',"nama '"+e.name+"' tidak ditemukan",e.line);
-    if(v.used)throw new SErr('SG201',"'"+e.name+"' sudah dikonsumsi (variabel linear hanya boleh dibaca polos satu kali)",e.line);v.used=true;return v.val}
-   case 'cref':{if(!consts.has(e.name))throw new SErr('SG701',"konstanta '"+e.name+"' belum didefinisikan (sys.const harus ada di atas pemakaian)",e.line);return consts.get(e.name)}
-   case 'borrow':{const v=find(env,e.name);if(!v)throw new SErr('SG101',"nama '"+e.name+"' tidak ditemukan",e.line);
-    if(v.used)throw new SErr('SG201',"'^"+e.name+"' dipinjam setelah dikonsumsi",e.line);
-    if(v.lives<=0)throw new SErr('SG202',"nyawa pinjaman '"+e.name+"' habis (maksimal "+NYAWA+" kali ^)",e.line);v.lives--;return v.val}
-   case 'neg':return -num(ev(e.e,env),'-',e.line);
-   case 'not':return !bool(ev(e.e,env),'bukan',e.line);
-   case 'bin':{const r=ev(e.r,env),l=ev(e.l,env),o=e.op,L=e.line;
-    switch(o){
-     case '+':return num(l,o,L)+num(r,o,L);case '-':return num(l,o,L)-num(r,o,L);case '*':return num(l,o,L)*num(r,o,L);
-     case '/':if(num(r,o,L)===0)throw new SErr('SG302','pembagian dengan nol',L);return num(l,o,L)/r;
-     case '%':if(num(r,o,L)===0)throw new SErr('SG302','pembagian dengan nol',L);return num(l,o,L)%r;
-     case '<':return num(l,o,L)<num(r,o,L);case '>':return num(l,o,L)>num(r,o,L);
-     case '<=':return num(l,o,L)<=num(r,o,L);case '>=':return num(l,o,L)>=num(r,o,L);
-     case '++':if(typeof l!=='string'||typeof r!=='string')throw new SErr('SG301',"'++' hanya untuk teks dan teks (gunakan teks(x) untuk mengubah)",L);return l+r;
-     case '=':case '!=':if(Array.isArray(l)||Array.isArray(r))throw new SErr('SG301','daftar tidak bisa dibandingkan dengan = (pakai kosong() atau ukuran())',L);if(typeof l!==typeof r)throw new SErr('SG301',"tidak bisa membandingkan "+tn(l)+" dengan "+tn(r),L);return o==='='?l===r:l!==r;
-     case 'dan':return bool(l,o,L)&&bool(r,o,L);case 'atau':return bool(l,o,L)||bool(r,o,L)}}
-   case 'sys':{if(e.m==='stdout'){const v=ev(e.args[0],env);io.out(show(v)+'\n');return v}const s=io.readLine();return s===null?'':s}
-   case 'list':{const a=new Array(e.items.length);for(let i=e.items.length-1;i>=0;i--)a[i]=ev(e.items[i],env);return a}
-   case 'if':{const c=ev(e.cond,env);bool(c,'jika',e.line);return ev(c?e.a:e.b,env)}
-   case 'let':{const v=ev(e.e,env);env.push(new Map());try{declare(env,e.name,v,e.line);const r=ev(e.body,env);sweep(env[env.length-1],e.line);return r}finally{env.pop()}}
-   case 'call':{
-    const args=new Array(e.args.length);for(let i=e.args.length-1;i>=0;i--)args[i]=ev(e.args[i],env);
-    const f=prog.funcs[e.name];
-    if(f){if(args.length!==f.ps.length)throw new SErr('SG103',"rumus '"+e.name+"' butuh "+f.ps.length+" argumen, diberi "+args.length,e.line);
-     if(++depth>1500){throw new SErr('SG901','rekursi terlalu dalam',e.line)}
-     const sc=new Map();f.ps.forEach((p,i)=>pref(p,args[i],e.line));f.ps.forEach((p,i)=>sc.set(p,{val:args[i],used:false,lives:NYAWA}));
-     try{const r=ev(f.body,[sc]);sweep(sc,f.line);return r}catch(err){if(err instanceof SErr){err.trace=err.trace||[];if(err.trace.length<6)err.trace.push(e.name+' (baris '+e.line+')');else err.more=(err.more||0)+1}throw err}finally{depth--}}
-    if(B[e.name]){if(args.length!==arity[e.name])throw new SErr('SG103',"'"+e.name+"' butuh "+arity[e.name]+" argumen",e.line);return B[e.name](args,e.line)}
-    if(e.name==='masuk')throw new SErr('SG602','masuk() dihapus di 1.3: gunakan sys.stdin()',e.line);
-    throw new SErr('SG101',"rumus '"+e.name+"' tidak ditemukan",e.line)}
-  }}
- const top=[new Map()];
- for(const s of prog.stmts){
-  if(s.t==='expr')ev(s.e,top);
-  else if(s.t==='constdef'){const v=ev(s.e,top);pref(s.name,v,s.line);if(consts.has(s.name)||find(top,s.name))throw new SErr('SG102',"nama '"+s.name+"' sudah dipakai",s.line);consts.set(s.name,v)}
-  else{const v=ev(s.e,top);declare(top,s.name,v,s.line)}}
- sweep(top[0],prog.stmts.length?prog.stmts[prog.stmts.length-1].line:1)}
+   case 'istr':return e.parts.map(p=>typeof p==='string'?p:show(ev(p.e,sc))).join('');
+   case 'fref':{if(!prog.funcs[e.name])throw new SErr('HE204',"fungsi '"+e.name+"' tidak ditemukan"+sug(e.name,Object.keys(prog.funcs)),e.line);return new FuncRef(e.name)}
+   case 'var':return lookup(sc,e.name,e.line).val;
+   case 'list':return e.items.map(x=>ev(x,sc));
+   case 'map':{const m=new Map();for(const [k,v] of e.pairs){const kk=ev(k,sc);if(typeof kk!=='string'&&typeof kk!=='number')throw new SErr('HE301','kunci peta harus teks atau angka',e.line);m.set(kk,ev(v,sc))}return m}
+   case 'un':{const v=ev(e.e,sc);if(e.op==='!')return !bl(v,"operand '!'",e.line);return -num(v,'-',e.line)}
+   case 'bin':{const o=e.op,L=e.line;
+    if(o==='&&'){const a=bl(ev(e.l,sc),"operand '&&'",L);return a?bl(ev(e.r,sc),"operand '&&'",L):false}
+    if(o==='||'){const a=bl(ev(e.l,sc),"operand '||'",L);return a?true:bl(ev(e.r,sc),"operand '||'",L)}
+    const a=ev(e.l,sc),b=ev(e.r,sc);
+    if(o==='=='||o==='!='){const pa=typeof a!=='object'&&a!==null,pb=typeof b!=='object'&&b!==null;
+     if(!pa||!pb||typeOf(a)!==typeOf(b))throw new SErr('HE301',"tidak bisa membandingkan "+typeOf(a)+" dengan "+typeOf(b),L);
+     return o==='=='?a===b:a!==b}
+    return arith(o,a,b,L)}
+   case 'index':{const o=ev(e.obj,sc),i=ev(e.idx,sc);idx(o,i,e.line);
+    if(o instanceof Map){if(!o.has(i))throw new SErr('HE305','kunci '+show(i,true)+' tidak ada di peta',e.line);return o.get(i)}return o[i]}
+   case 'call':{const f=prog.funcs[e.name];if(!f)throw new SErr('HE204',"fungsi '"+e.name+"' tidak ditemukan"+sug(e.name,Object.keys(prog.funcs)),e.line);
+    const args=e.args.map(a=>ev(a,sc));return invoke(f,args,e.line)}
+   case 'stdin':{let p='';if(e.prompt)p=show(ev(e.prompt,sc));const s0=io.readLine();const line=s0===null?'':s0;
+    if(e.prompt)io.out(p+line+'\n');
+    if(!e.target)return line;
+    const v=lookup(sc,e.target,e.line);let val=line;
+    if(v.ty==='angka'){const x=Number(line);if(line.trim()===''||isNaN(x))throw new SErr('HE303',"input '"+line+"' tidak bisa disimpan ke variabel angka '"+e.target+"'",e.line);val=x}
+    else if(v.ty==='logika'){if(['true','benar'].includes(line.trim().toLowerCase()))val=true;else if(['false','salah'].includes(line.trim().toLowerCase()))val=false;else throw new SErr('HE303',"input '"+line+"' bukan logika (true/false)",e.line)}
+    else if(v.ty&&v.ty!=='teks')throw new SErr('HE303','sys.stdin tidak bisa mengisi variabel '+v.ty,e.line);
+    v.val=val;return val}
+   case 'sys':{const args=e.args.map(a=>ev(a,sc));
+    if(e.m==='stdout'){const t=args.map(x=>show(x)).join(' ');io.out(t+'\n');return t}
+    const L=LIB[e.m];if(!L)throw new SErr('HE206',"sys."+e.m+" tidak ada"+sug(e.m,Object.keys(LIB).concat(['stdout','stdin'])),e.line);
+    if(Array.isArray(L[0])?!L[0].includes(args.length):args.length!==L[0])throw new SErr('HE205',"sys."+e.m+" butuh "+(Array.isArray(L[0])?L[0].join(' atau '):L[0])+" argumen, diberi "+args.length,e.line);
+    return L[1](args,e.line)}
+  }
+  throw new Error('node '+e.t)}
+ function invoke(f,args,line){
+  if(args.length!==f.params.length)throw new SErr('HE205',"fungsi '"+f.name+"' butuh "+f.params.length+" argumen, diberi "+args.length,line);
+  if(++depth>600){depth--;throw new SErr('HE901','rekursi terlalu dalam',line)}
+  const sc=new Scope(G);
+  try{f.params.forEach((p,i)=>{chk(p.ty,args[i],p.name,line);sc.v.set(p.name,{ty:p.ty,val:args[i]})});
+   const r=runBlock(f.body,sc);return r&&r.ret!==undefined?r.ret:null}
+  catch(err){if(err instanceof SErr){err.trace=err.trace||[];if(err.trace.length<6)err.trace.push(f.name+' (baris '+line+')');else err.more=(err.more||0)+1}throw err}
+  finally{depth--}}
+ function runBlock(list,sc){for(const s of list){const r=exec(s,sc);if(r)return r}}
+ function exec(s,sc){
+  tick(s.line);
+  switch(s.t){
+   case 'decl':{if(sc.v.has(s.name))throw new SErr('HE202',"variabel '"+s.name+"' sudah dideklarasikan di lingkup ini",s.line);
+    let v;if(s.init){v=ev(s.init,sc);chk(s.ty,v,s.name,s.line)}else v=defv[s.ty]();
+    sc.v.set(s.name,{ty:s.ty,val:v,konst:!!s.konst});return}
+   case 'assign':{const t=s.target;
+    if(t.t==='var'){const v=lookup(sc,t.name,s.line);if(v.konst)throw new SErr('HE308',"'"+t.name+"' adalah konstanta dan tidak bisa diubah",s.line);let val=ev(s.e,sc);if(s.op!=='=')val=arith(s.op[0],v.val,val,s.line);chk(v.ty,val,t.name,s.line);v.val=val;return}
+    if(t.obj.t==='var'){const bv=sc.find(t.obj.name);if(bv&&bv.konst)throw new SErr('HE308',"'"+t.obj.name+"' adalah konstanta dan isinya tidak bisa diubah",s.line)}
+    const o=ev(t.obj,sc),i=ev(t.idx,sc);idx(o,i,s.line);let val=ev(s.e,sc);
+    if(s.op!=='='){const old=o instanceof Map?(o.has(i)?o.get(i):(()=>{throw new SErr('HE305','kunci '+show(i,true)+' tidak ada di peta',s.line)})()):o[i];val=arith(s.op[0],old,val,s.line)}
+    if(typeof o==='string')throw new SErr('HE301','teks tidak bisa diubah per huruf',s.line);
+    if(o instanceof Map)o.set(i,val);else o[i]=val;return}
+   case 'incdec':{const v=lookup(sc,s.name,s.line);if(v.konst)throw new SErr('HE308',"'"+s.name+"' adalah konstanta dan tidak bisa diubah",s.line);if(typeof v.val!=='number')throw new SErr('HE301',"++/-- hanya untuk angka, '"+s.name+"' bertipe "+typeOf(v.val),s.line);v.val+=s.d;return}
+   case 'exprstmt':ev(s.e,sc);return;
+   case 'each':{const it=ev(s.iter,sc);let items;
+    if(Array.isArray(it))items=it.slice();else if(typeof it==='string')items=[...it];else if(it instanceof Map)items=[...it.keys()];
+    else throw new SErr('HE306','sys.each butuh daftar, teks, atau peta, bukan '+typeOf(it),s.line);
+    for(const x of items){const isc=new Scope(sc);chk(s.ty,x,s.name,s.line);isc.v.set(s.name,{ty:s.ty,val:x});const r=runBlock(s.body,isc);if(r){if(r.brk)break;if(r.cont)continue;return r}}return}
+   case 'try':{try{return runBlock(s.body,new Scope(sc))}catch(err){
+     if(!(err instanceof SErr)||err.code==='HE900'||err.code==='HE901')throw err;
+     const hs=new Scope(sc);chk(s.ty,err.message,s.name,s.line);hs.v.set(s.name,{ty:s.ty,val:err.message});return runBlock(s.handler,hs)}}
+   case 'if':{for(const c of s.conds){if(bl(ev(c.cond,sc),'kondisi sys.if/sys.elif',s.line))return runBlock(c.body,new Scope(sc))}
+    if(s.els)return runBlock(s.els,new Scope(sc));return}
+   case 'while':{while(bl(ev(s.cond,sc),'kondisi sys.while',s.line)){const r=runBlock(s.body,new Scope(sc));if(r){if(r.brk)break;if(r.cont)continue;return r}}return}
+   case 'for':{const fs=new Scope(sc);if(s.init)exec(s.init,fs);
+    while(!s.cond||bl(ev(s.cond,fs),'kondisi sys.for',s.line)){const r=runBlock(s.body,new Scope(fs));if(r){if(r.brk)break;if(!r.cont)return r}if(s.step)exec(s.step,fs)}return}
+   case 'return':return {ret:s.e?ev(s.e,sc):null};
+   case 'break':return {brk:1};
+   case 'continue':return {cont:1}}}
+ try{runBlock(prog.body,G)}catch(x){if(x instanceof ExitSig)return {steps,exited:true};throw x}
+ return {steps}}
 
 function go(){
  const o=$('out');o.textContent='';o.className='';errLine=0;$('con').classList.remove('min');
  const lines=$('inptxt').value.split('\n');let buf='';const t0=performance.now();
- try{execute(code.value,{out:s=>buf+=s,readLine:()=>lines.length?lines.shift():null});
-  o.textContent=buf;$('stat').innerHTML='<span class="ok">selesai &#10003; '+(performance.now()-t0).toFixed(0)+' ms</span>'}
+ try{const rr=execute(code.value,{out:s=>buf+=s,readLine:()=>lines.length?lines.shift():null});
+  o.textContent=buf;$('stat').innerHTML='<span class="ok">selesai &#10003; '+(performance.now()-t0).toFixed(0)+' ms \u00b7 '+rr.steps+' langkah'+(rr.exited?' \u00b7 sys.exit':'')+'</span>'}
  catch(e){if(!(e instanceof SErr))throw e;o.textContent=buf;errLine=e.line||0;
-  const sp=document.createElement('div');sp.className='er';sp.textContent=e.message+(e.line?'  [baris '+e.line+']':'');o.appendChild(sp);if(e.trace){const tr=document.createElement('div');tr.className='er';tr.style.opacity='.8';tr.textContent='jejak: '+e.trace.join(' \u2190 ')+(e.more?' \u2190 \u2026 (+'+e.more+' lagi)':'')+' \u2190 (utama)';o.appendChild(tr)}
+  const sp=document.createElement('div');sp.className='er';sp.style.cursor='pointer';sp.title='ketuk untuk menuju baris';sp.onclick=()=>gotoLine(e.line);sp.textContent=e.message+(e.line?'  [baris '+e.line+']':'');o.appendChild(sp);if(e.trace){const tr=document.createElement('div');tr.className='er';tr.style.opacity='.8';tr.textContent='jejak: '+e.trace.join(' \u2190 ')+(e.more?' \u2190 \u2026 (+'+e.more+' lagi)':'')+' \u2190 (utama)';o.appendChild(tr)}
   $('stat').innerHTML='<span class="er">galat</span>'}
  $('tab').classList.remove('mod');refresh()}
-code.value=localStorage.getItem('helang14_src')||EX[0];refresh();
+let init=null;if(location.hash.startsWith('#k=')){try{init=decodeURIComponent(escape(atob(location.hash.slice(3))))}catch(e){}}
+code.value=init!==null?init:(localStorage.getItem('helang20h_src')||EX[0]);refresh();
 </script></body></html>

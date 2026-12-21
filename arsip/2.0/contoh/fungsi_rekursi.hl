@@ -1,0 +1,21 @@
+# Fungsi dan rekursi
+sys.func(sapa(t_nama) -> {
+  sys.var(t_pesan, sys.stdout("Halo,", $nama))
+  sys.return $pesan
+})
+
+sys.func(fakt(a_n) -> {
+  sys.if($n <= 1) -> {
+    sys.return 1
+  }
+  sys.return $n * fakt($n - 1)
+})
+
+sys.func(fib(a_n) -> {
+  sys.if($n < 2) -> { sys.return $n }
+  sys.return fib($n - 1) + fib($n - 2)
+})
+
+sapa("Amba")
+sys.stdout("5! =", fakt(5))
+sys.stdout("fib(15) =", fib(15))

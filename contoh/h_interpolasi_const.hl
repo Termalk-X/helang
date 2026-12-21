@@ -1,0 +1,6 @@
+# 2.0 H: interpolasi string dan sys.const
+sys.const(a_max, 3)
+sys.var(t_name, "Amba")
+sys.stdout("Halo, {$name}! Batas = {$max}")
+sys.stdout("1 + 2 = {1 + 2}")
+sys.stdout("kurung literal: \{aman\}")

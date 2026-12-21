@@ -1,0 +1,16 @@
+# 2.0 H: sys.each dan fungsi sebagai nilai (&nama)
+sys.func(kuadrat(a_n) -> { sys.return $n * $n })
+sys.func(genap(a_n) -> { sys.return $n % 2 == 0 })
+sys.func(tambah(a_a, a_b) -> { sys.return $a + $b })
+
+sys.var(d_x, sys.range(1, 8))
+sys.stdout(sys.map(&kuadrat, $x))
+sys.stdout(sys.filter(&genap, $x))
+sys.stdout("jumlah =", sys.reduce(&tambah, 0, $x))
+
+sys.each(a_n in $x) -> {
+  sys.if($n % 3 == 0) -> {
+    sys.stdout("{$n} kelipatan 3")
+  }
+}
+sys.each(t_h in "abc") -> { sys.stdout($h) }

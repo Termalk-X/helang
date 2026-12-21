@@ -1,0 +1,9 @@
+# HeLang 2.0: semua lewat modul sys
+sys.var(t_name, "Amba")
+sys.stdout("Halo,", $name)
+
+sys.var(a_i, 1)
+sys.while($i <= 3) -> {
+  sys.stdout("i =", $i)
+  i++
+}

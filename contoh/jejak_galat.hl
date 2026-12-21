@@ -1,7 +1,8 @@
-pakai sys.
-
-~~ Error SG201 di dalam rumus: perhatikan jejak pemanggilan
-rumus kuadrat(a_n) :: a_n * a_n.
-rumus kali(a_n) :: kuadrat(a_n).
-
-sys.stdout(kali(1 + 1)).
+# Error dalam fungsi: lihat jejak pemanggilan
+sys.func(bagi(a_x, a_y) -> {
+  sys.return $x / $y
+})
+sys.func(hitung(a_n) -> {
+  sys.return bagi($n, 0)
+})
+sys.stdout(hitung(10))

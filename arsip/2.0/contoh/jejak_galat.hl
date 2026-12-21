@@ -1,0 +1,8 @@
+# Error dalam fungsi: lihat jejak pemanggilan
+sys.func(bagi(a_x, a_y) -> {
+  sys.return $x / $y
+})
+sys.func(hitung(a_n) -> {
+  sys.return bagi($n, 0)
+})
+sys.stdout(hitung(10))

@@ -1,0 +1,17 @@
+pakai sys.
+
+~~ HeLang 1.5: rumus tingkat tinggi lewat &nama
+sys.const("a_dua", 1 + 1).
+sys.const("a_tiga", @a_dua + 1).
+sys.const("a_empat", @a_dua * @a_dua).
+sys.const("a_lima", @a_empat + 1).
+
+rumus kuadrat(a_n) :: a_n * ^a_n.
+rumus genap(a_n) :: (a_n % @a_dua) = 0.
+rumus tambah(a_a, a_b) :: a_a + a_b.
+
+sys.var("d_x", [1, @a_dua, @a_tiga, @a_empat, @a_lima]).
+sys.stdout(teks(petakan(&kuadrat, ^d_x))).
+sys.stdout(teks(saring(&genap, ^d_x))).
+sys.stdout("jumlah = " ++ teks(lipat(&tambah, 0, d_x))).
+sys.stdout(teks(urutkan([@a_lima, 1, @a_tiga, 0]))).

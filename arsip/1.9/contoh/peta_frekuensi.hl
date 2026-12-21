@@ -1,0 +1,12 @@
+pakai sys.
+
+~~ HeLang 1.5: peta (p_). Hitung frekuensi kata.
+rumus hitung(d_k, p_h) ::
+  jika kosong(^d_k) maka buang(d_k, p_h)
+  lain misal sys.var("t_w", kepala(^d_k)) dalam
+       hitung(ekor(d_k),
+              taruh(p_h, t_w, jika punya(^p_h, ^t_w) maka ambil(^p_h, ^t_w) + 1 lain 1)).
+
+sys.var("p_hasil", hitung(pisah("a b a c b a", " "), peta())).
+sys.stdout(teks(^p_hasil)).
+sys.stdout(teks(urutkan(kunci(p_hasil)))).

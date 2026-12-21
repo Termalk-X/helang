@@ -1,0 +1,21 @@
+pakai sys.
+
+~~ 1.8: rentang, irisan, unik, semua, ada, sys.assert, sys.exit
+sys.const("a_dua", 1 + 1).
+sys.const("a_tiga", @a_dua + 1).
+sys.const("a_lima", @a_tiga + @a_dua).
+
+rumus genap(a_n) :: (a_n % @a_dua) = 0.
+rumus positif(a_n) :: a_n > 0.
+
+sys.var("d_x", rentang(1, @a_lima), 3).
+sys.stdout(teks(^d_x)).
+sys.stdout(teks(irisan(^d_x, 1, @a_tiga))).
+sys.stdout("semua positif? " ++ teks(semua(&positif, ^d_x))).
+sys.stdout("ada genap? " ++ teks(ada(&genap, d_x))).
+sys.stdout(teks(unik([1, 1, 0, 1, 0]))).
+
+sys.assert(1 < @a_dua, "1 harus lebih kecil dari 2").
+sys.stdout("asersi lulus").
+sys.exit().
+sys.stdout("baris ini tidak pernah dijalankan").

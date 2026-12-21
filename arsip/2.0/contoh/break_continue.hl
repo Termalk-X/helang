@@ -1,0 +1,8 @@
+# break dan continue
+sys.var(a_i, 0)
+sys.while(true) -> {
+  i++
+  sys.if($i == 3) -> { sys.continue }
+  sys.if($i > 6) -> { sys.break }
+  sys.stdout("i =", $i)
+}

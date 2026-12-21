@@ -1,0 +1,15 @@
+pakai sys.
+
+~~ 1.7: misal dengan banyak ikatan + fungsi teks baru
+sys.const("a_dua", 1 + 1).
+sys.const("a_tiga", @a_dua + 1).
+
+rumus bingkai(t_x) ::
+  misal sys.var("t_g", ulang("=", @a_tiga)), sys.var("t_s", pangkas(t_x)) dalam
+  t_g ++ " " ++ t_s ++ " " ++ ^t_g.
+
+sys.stdout(bingkai("   helang   ")).
+sys.stdout(ganti("a-b-c", "-", "+")).
+sys.stdout(balikteks("helang")).
+sys.stdout("awali he? " ++ teks(awali("helang", "he"))).
+sys.stdout("akhiri ng? " ++ teks(akhiri("helang", "ng"))).

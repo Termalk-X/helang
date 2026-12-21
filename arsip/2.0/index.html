@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dokumentasi HeLang 2.0</title>
+<style>
+body{background:#14110f;color:#f1e6d8;font-family:system-ui,sans-serif;max-width:860px;margin:0 auto;padding:20px;line-height:1.6}
+h1{margin-bottom:0}h1 span,a{color:#ff8a3d}h2{border-bottom:1px solid #3a322b;padding-bottom:4px;margin-top:36px}
+pre{background:#0c0a09;border:1px solid #3a322b;border-radius:6px;padding:10px;overflow:auto}
+code{color:#ffb86b;font-family:Consolas,monospace}table{border-collapse:collapse;width:100%}td,th{border:1px solid #3a322b;padding:6px 10px;text-align:left}
+.btn{display:inline-block;background:#ff8a3d;color:#1a0f05;padding:10px 18px;border-radius:6px;font-weight:700;text-decoration:none}
+nav a{margin-right:14px}
+</style></head><body>
+<h1>HeLang<span>.</span> <small style="font-size:14px;color:#a39482">versi 2.0</small></h1>
+<p>Bahasa pemrograman imperatif dengan satu ciri khas: <b>semuanya lewat modul <code>sys</code></b>. Variabel, output, input, percabangan, perulangan, dan fungsi semuanya ditulis sebagai <code>sys.xxx</code>. Tipe variabel dikunci oleh awalan nama.</p>
+<p><a class="btn" href="helang-compiler/index.html">Buka Compiler</a></p>
+<nav><a href="#dasar">Dasar</a><a href="#var">Variabel</a><a href="#io">Output dan input</a><a href="#op">Operator</a><a href="#if">If</a><a href="#loop">Loop</a><a href="#func">Fungsi</a><a href="#data">Daftar dan peta</a><a href="#lib">Pustaka</a><a href="#galat">Galat</a><a href="#ubah">Dari 1.x</a></nav>
+
+<h2 id="dasar">1. Dasar</h2>
+<ul><li>Komentar diawali <code>#</code> sampai akhir baris.</li>
+<li>Pernyataan dipisah baris baru. Tanda <code>;</code> boleh dipakai tetapi tidak wajib.</li>
+<li>Blok ditulis dengan panah dan kurung kurawal: <code>-&gt; { ... }</code>.</li>
+<li>Teks memakai tanda kutip ganda, dengan escape <code>\n \t \" \\</code>. Nilai logika: <code>true</code>/<code>false</code> (atau <code>benar</code>/<code>salah</code>).</li>
+<li>Program tidak butuh baris <code>pakai</code>, tetapi setiap fitur bahasa selalu diawali <code>sys.</code></li></ul>
+
+<h2 id="var">2. Variabel dan tipe</h2>
+<p>Variabel dibuat dengan <code>sys.var(awalan_nama, nilai)</code>. Awalan menentukan tipe dan <b>dikunci seumur hidup variabel</b>:</p><table><tr><th>Awalan</th><th>Tipe</th><th>Nilai awal tanpa isi</th></tr><tr><td><code>a_</code></td><td>angka</td><td>0</td></tr><tr><td><code>t_</code></td><td>teks</td><td>""</td></tr><tr><td><code>l_</code></td><td>logika</td><td>false</td></tr><tr><td><code>d_</code></td><td>daftar</td><td>[]</td></tr><tr><td><code>p_</code></td><td>peta</td><td>{}</td></tr></table>
+<pre><code>sys.var(t_name, &quot;Amba&quot;)   # variabel teks bernama name
+sys.var(t_name)           # kosong (&quot;&quot;)
+sys.var(a_i, 1)           # angka
+sys.stdout($name)         # dibaca dengan $name
+name = &quot;Budi&quot;             # penugasan: tanpa $
+i++                        # tambah satu
+i += 5                    # juga -=, *=, /=</code></pre>
+<ul><li>Dibaca dengan <code>$nama</code> (tanpa awalan tipe: <code>a_i</code> dibaca <code>$i</code>). Sigil <code>$</code> boleh dihilangkan untuk nama polos, tetapi dokumentasi memakainya.</li>
+<li>Mengisi variabel dengan tipe lain menghasilkan HE301, misalnya angka diisi teks.</li>
+<li>Deklarasi ulang di lingkup yang sama menghasilkan HE202. Blok baru boleh menyembunyikan nama dari luar.</li>
+<li>Variabel di luar fungsi bisa dibaca dan diubah dari dalam fungsi.</li></ul>
+
+<h2 id="io">3. Output dan input</h2>
+<table><tr><th>Bentuk</th><th>Fungsi</th></tr><tr><td><code>sys.stdout()</code></td><td>Mencetak baris kosong</td></tr><tr><td><code>sys.stdout(a, b, ...)</code></td><td>Mencetak semua argumen dipisah spasi, lalu baris baru. Mengembalikan teks yang dicetak</td></tr><tr><td><code>sys.stdin()</code></td><td>Membaca satu baris sebagai teks</td></tr><tr><td><code>sys.stdin(&quot;Prompt: &quot;)</code></td><td>Mencetak prompt dan isi yang dibaca, lalu mengembalikannya sebagai teks</td></tr><tr><td><code>sys.stdin(&quot;Prompt: &quot; -&gt; $name)</code></td><td>Sama, tetapi hasilnya disimpan ke variabel <code>name</code>. Nilai dikonversi sesuai tipe variabel: angka (HE303 jika tidak valid), logika, atau teks</td></tr></table>
+<p>Di compiler, isi kolom <b>Input</b> (menu &#8942;) dengan satu baris per pemanggilan <code>sys.stdin</code>.</p>
+
+<h2 id="op">4. Operator</h2>
+<p>Urutan prioritas dari rendah ke tinggi:</p><table><tr><th>Operator</th><th>Arti</th></tr><tr><td><code>||</code></td><td>atau (short-circuit)</td></tr><tr><td><code>&amp;&amp;</code></td><td>dan (short-circuit)</td></tr><tr><td><code>== !=</code></td><td>sama / tidak sama; hanya untuk tipe yang sama</td></tr><tr><td><code>&lt; &gt; &lt;= &gt;=</code></td><td>perbandingan angka atau teks</td></tr><tr><td><code>+ -</code></td><td>tambah, kurang; <code>+</code> juga menggabung teks</td></tr><tr><td><code>* / %</code></td><td>kali, bagi, sisa bagi</td></tr><tr><td><code>! -</code></td><td>negasi dan minus (unary)</td></tr></table>
+<p>Kondisi harus bertipe logika. Angka atau teks sebagai kondisi menghasilkan HE301.</p>
+
+<h2 id="if">5. If, elif, else</h2><pre><code>sys.if($umur &gt;= 17) -&gt; {
+  sys.stdout(&quot;dewasa&quot;)
+} sys.elif($umur &gt;= 13) -&gt; {
+  sys.stdout(&quot;remaja&quot;)
+} sys.else -&gt; {
+  sys.stdout(&quot;anak&quot;)
+}</code></pre>
+<h2 id="loop">6. Perulangan</h2><pre><code>sys.for(sys.var(a_i, 1); $i &lt;= 5; i++) -&gt; {
+  sys.stdout($i)
+}
+
+sys.var(a_i, 1)
+sys.while($i &lt;= 5) -&gt; {
+  sys.stdout($i)
+  i++
+}</code></pre>
+<ul><li>Header <code>sys.for(inisialisasi; kondisi; langkah)</code>. Variabel dari <code>sys.var</code> di inisialisasi hanya hidup di dalam perulangan. Ketiga bagian boleh kosong.</li>
+<li><code>sys.break</code> menghentikan perulangan, <code>sys.continue</code> melompat ke putaran berikutnya.</li></ul>
+
+<h2 id="func">7. Fungsi</h2><pre><code>sys.func(sapa(t_nama, a_umur) -&gt; {
+  sys.var(t_pesan, sys.stdout(&quot;Halo,&quot;, $nama, $umur))
+  sys.return $pesan
+})
+
+sapa(&quot;Amba&quot;, 17)</code></pre>
+<ul><li>Fungsi didefinisikan di tingkat atas (HE104 jika di dalam blok) dan bisa dipanggil sebelum definisinya.</li>
+<li>Parameter berawalan tipe dicek saat dipanggil. Parameter tanpa awalan menerima tipe apa saja.</li>
+<li><code>sys.return nilai</code> mengembalikan nilai, <code>sys.return</code> tanpa nilai mengembalikan <code>kosong</code>.</li>
+<li>Rekursi didukung sampai 600 tingkat. Galat di dalam fungsi menampilkan jejak pemanggilan.</li></ul>
+
+<h2 id="data">8. Daftar dan peta</h2><pre><code>sys.var(d_x, [5, 3, 8])
+sys.push($x, 9)           # ubah daftar di tempat
+x[0] = 1                  # ubah elemen
+sys.stdout($x[0], sys.len($x))
+
+sys.var(p_umur, {&quot;Amba&quot;: 17})
+umur[&quot;Budi&quot;] = 20
+sys.stdout($umur[&quot;Budi&quot;], sys.keys($umur))</code></pre>
+<p>Daftar dan peta bersifat <b>dapat diubah</b>. Kunci peta harus teks atau angka. Membaca kunci yang tidak ada menghasilkan HE305, dan indeks di luar jangkauan HE304. Daftar dan peta tidak bisa dibandingkan dengan <code>==</code>.</p>
+
+<h2 id="lib">9. Pustaka sys</h2><table><tr><th>Panggilan</th><th>Fungsi</th></tr><tr><td><code>sys.len(x)</code></td><td>Panjang teks, daftar, atau jumlah pasangan peta</td></tr><tr><td><code>sys.str(x)</code></td><td>Mengubah ke teks</td></tr><tr><td><code>sys.num(t)</code></td><td>Teks menjadi angka (HE303 jika gagal)</td></tr><tr><td><code>sys.type(x)</code></td><td>Nama tipe: angka, teks, logika, daftar, peta</td></tr><tr><td><code>sys.upper(t)</code></td><td>Huruf kapital</td></tr><tr><td><code>sys.lower(t)</code></td><td>Huruf kecil</td></tr><tr><td><code>sys.split(t, sep)</code></td><td>Memecah teks menjadi daftar</td></tr><tr><td><code>sys.join(d, sep)</code></td><td>Menggabung daftar menjadi teks</td></tr><tr><td><code>sys.substr(t, i, j)</code></td><td>Potongan teks dari i sampai sebelum j</td></tr><tr><td><code>sys.push(d, x)</code></td><td>Menambah x di akhir daftar</td></tr><tr><td><code>sys.pop(d)</code></td><td>Mengambil dan menghapus elemen terakhir</td></tr><tr><td><code>sys.keys(p)</code></td><td>Daftar kunci peta</td></tr><tr><td><code>sys.has(x, y)</code></td><td>Apakah peta punya kunci, daftar punya elemen, atau teks memuat y</td></tr><tr><td><code>sys.range(a, b)</code></td><td>Daftar a sampai b-1</td></tr><tr><td><code>sys.sqrt(x)  sys.floor(x)  sys.abs(x)  sys.pow(x, y)</code></td><td>Fungsi matematika</td></tr></table>
+<h2 id="galat">10. Kode galat</h2>
+<p>Galat di dalam fungsi menampilkan jejak, misalnya <code>jejak: bagi (baris 6) &larr; hitung (baris 8) &larr; (utama)</code>.</p><table><tr><th>Kode</th><th>Arti</th></tr><tr><td><code>HE101</code></td><td>Kesalahan leksikal: teks tidak ditutup, karakter asing, atau <code>$</code> tanpa nama</td></tr><tr><td><code>HE102</code></td><td>Sintaks: token yang diharapkan tidak ada</td></tr><tr><td><code>HE103</code></td><td>Pernyataan tidak dikenal, atau ekspresi berdiri sendiri</td></tr><tr><td><code>HE104</code></td><td><code>sys.func</code> dipakai di luar tingkat atas</td></tr><tr><td><code>HE105</code></td><td>Memakai sintaks HeLang 1.x (<code>pakai</code>, <code>rumus</code>, <code>misal</code>)</td></tr><tr><td><code>HE106</code></td><td><code>sys.elif</code> atau <code>sys.else</code> tanpa <code>sys.if</code></td></tr><tr><td><code>HE107</code></td><td><code>sys.var</code> dipakai di dalam ekspresi</td></tr><tr><td><code>HE201</code></td><td>Nama di <code>sys.var</code> tidak berawalan tipe</td></tr><tr><td><code>HE202</code></td><td>Variabel atau fungsi sudah dideklarasikan</td></tr><tr><td><code>HE203</code></td><td>Variabel belum dideklarasikan</td></tr><tr><td><code>HE204</code></td><td>Fungsi tidak ditemukan</td></tr><tr><td><code>HE205</code></td><td>Jumlah argumen salah</td></tr><tr><td><code>HE206</code></td><td>Anggota <code>sys</code> tidak ada</td></tr><tr><td><code>HE301</code></td><td>Tipe tidak cocok</td></tr><tr><td><code>HE302</code></td><td>Pembagian dengan nol</td></tr><tr><td><code>HE303</code></td><td>Input atau teks tidak bisa dikonversi</td></tr><tr><td><code>HE304</code></td><td>Indeks di luar jangkauan</td></tr><tr><td><code>HE305</code></td><td>Kunci tidak ada di peta</td></tr><tr><td><code>HE900</code></td><td>Batas langkah terlampaui</td></tr><tr><td><code>HE901</code></td><td>Rekursi terlalu dalam (lebih dari 600)</td></tr></table>
+<h2 id="ubah">11. Perubahan dari 1.x</h2>
+<p>Versi 2.0 mengganti model bahasa sepenuhnya. Program 1.x tidak berjalan di 2.0 dan menghasilkan HE105.</p><table><tr><th>HeLang 1.x</th><th>HeLang 2.0</th></tr><tr><td>Variabel linear (dibaca sekali), nyawa pinjaman, wajib habis</td><td>Variabel biasa yang boleh dibaca berkali-kali</td></tr><tr><td>Evaluasi kanan ke kiri tanpa prioritas</td><td>Prioritas operator standar</td></tr><tr><td>Angka mentah hanya 0 dan 1</td><td>Angka bebas</td></tr><tr><td><code>sys.var("a_x", e).</code> dengan key teks</td><td><code>sys.var(a_x, e)</code> dengan key polos</td></tr><tr><td>Tanpa perulangan, hanya rekursi</td><td><code>sys.for</code> dan <code>sys.while</code></td></tr><tr><td><code>rumus f(a) :: e.</code> dan <code>jika ... maka ... lain</code></td><td><code>sys.func</code>, <code>sys.if</code>, <code>sys.elif</code>, <code>sys.else</code></td></tr><tr><td>Daftar dan peta tak dapat diubah, <code>kepala</code>/<code>ekor</code></td><td>Daftar dan peta bisa diubah, indeks <code>$d[0]</code></td></tr><tr><td>Komentar <code>~~</code>, kalimat diakhiri titik</td><td>Komentar <code>#</code>, tanpa titik</td></tr></table>
+<h2 id="contoh">12. Contoh</h2><h3>Variabel dan while</h3><pre><code># HeLang 2.0: semua lewat modul sys
+sys.var(t_name, &quot;Amba&quot;)
+sys.stdout(&quot;Halo,&quot;, $name)
+
+sys.var(a_i, 1)
+sys.while($i &lt;= 3) -&gt; {
+  sys.stdout(&quot;i =&quot;, $i)
+  i++
+}
+</code></pre><h3>Input dan if / elif / else</h3><pre><code># Input: sys.var(t_name) membuat variabel teks kosong
+sys.var(t_name)
+sys.var(a_umur)
+sys.stdin(&quot;Masukkan nama: &quot; -&gt; $name)
+sys.stdin(&quot;Umur: &quot; -&gt; $umur)
+
+sys.if($umur &gt;= 17) -&gt; {
+  sys.stdout(&quot;Halo&quot;, $name, &quot;- sudah boleh buat KTP&quot;)
+} sys.elif($umur &gt;= 13) -&gt; {
+  sys.stdout(&quot;Halo&quot;, $name, &quot;- remaja&quot;)
+} sys.else -&gt; {
+  sys.stdout(&quot;Halo&quot;, $name, &quot;- masih kecil&quot;)
+}
+</code></pre><h3>for: FizzBuzz</h3><pre><code># FizzBuzz dengan sys.for
+sys.for(sys.var(a_i, 1); $i &lt;= 15; i++) -&gt; {
+  sys.if($i % 15 == 0) -&gt; {
+    sys.stdout(&quot;FizzBuzz&quot;)
+  } sys.elif($i % 5 == 0) -&gt; {
+    sys.stdout(&quot;Buzz&quot;)
+  } sys.elif($i % 3 == 0) -&gt; {
+    sys.stdout(&quot;Fizz&quot;)
+  } sys.else -&gt; {
+    sys.stdout($i)
+  }
+}
+</code></pre><h3>Fungsi dan rekursi</h3><pre><code># Fungsi dan rekursi
+sys.func(sapa(t_nama) -&gt; {
+  sys.var(t_pesan, sys.stdout(&quot;Halo,&quot;, $nama))
+  sys.return $pesan
+})
+
+sys.func(fakt(a_n) -&gt; {
+  sys.if($n &lt;= 1) -&gt; {
+    sys.return 1
+  }
+  sys.return $n * fakt($n - 1)
+})
+
+sys.func(fib(a_n) -&gt; {
+  sys.if($n &lt; 2) -&gt; { sys.return $n }
+  sys.return fib($n - 1) + fib($n - 2)
+})
+
+sapa(&quot;Amba&quot;)
+sys.stdout(&quot;5! =&quot;, fakt(5))
+sys.stdout(&quot;fib(15) =&quot;, fib(15))
+</code></pre><h3>Daftar dan peta</h3><pre><code># Daftar dan peta
+sys.var(d_angka, [5, 3, 8, 1])
+sys.push($angka, 9)
+sys.stdout($angka, &quot;panjang:&quot;, sys.len($angka))
+
+sys.var(a_total)
+sys.for(sys.var(a_i); $i &lt; sys.len($angka); i++) -&gt; {
+  total += $angka[$i]
+}
+sys.stdout(&quot;total =&quot;, $total)
+
+sys.var(p_umur, {&quot;Amba&quot;: 17, &quot;Budi&quot;: 20})
+umur[&quot;Citra&quot;] = 15
+sys.stdout($umur)
+sys.stdout(sys.keys($umur))
+sys.stdout(&quot;Budi:&quot;, $umur[&quot;Budi&quot;])
+sys.stdout(sys.join(sys.split(&quot;belajar helang dua&quot;, &quot; &quot;), &quot;-&quot;))
+</code></pre><h3>break dan continue</h3><pre><code># break dan continue
+sys.var(a_i, 0)
+sys.while(true) -&gt; {
+  i++
+  sys.if($i == 3) -&gt; { sys.continue }
+  sys.if($i &gt; 6) -&gt; { sys.break }
+  sys.stdout(&quot;i =&quot;, $i)
+}
+</code></pre><h3>Jejak galat</h3><pre><code># Error dalam fungsi: lihat jejak pemanggilan
+sys.func(bagi(a_x, a_y) -&gt; {
+  sys.return $x / $y
+})
+sys.func(hitung(a_n) -&gt; {
+  sys.return bagi($n, 0)
+})
+sys.stdout(hitung(10))
+</code></pre>
+<p style="margin-top:40px"><a class="btn" href="helang-compiler/index.html">Coba di Compiler</a></p>
+</body></html>
