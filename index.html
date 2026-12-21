@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dokumentasi HeLang 1.4</title>
+<style>
+body{background:#14110f;color:#f1e6d8;font-family:system-ui,sans-serif;max-width:860px;margin:0 auto;padding:20px;line-height:1.6}
+h1{margin-bottom:0}h1 span,a{color:#ff8a3d}h2{border-bottom:1px solid #3a322b;padding-bottom:4px;margin-top:36px}
+pre{background:#0c0a09;border:1px solid #3a322b;border-radius:6px;padding:10px;overflow:auto}
+code{color:#ffb86b;font-family:Consolas,monospace}table{border-collapse:collapse;width:100%}td,th{border:1px solid #3a322b;padding:6px 10px;text-align:left}
+.btn{display:inline-block;background:#ff8a3d;color:#1a0f05;padding:10px 18px;border-radius:6px;font-weight:700;text-decoration:none}
+nav a{margin-right:14px}
+</style></head><body>
+<h1>HeLang<span>.</span> <small style="font-size:14px;color:#a39482">versi 1.4</small></h1>
+<p>Bahasa pemrograman <b>linear</b> berbahasa Indonesia: setiap nilai harus dipakai tepat sekali, tidak ada perulangan, dan semua ekspresi dievaluasi dari kanan ke kiri.</p>
+<p><a class="btn" href="helang-compiler/index.html">Buka Compiler</a></p>
+<nav><a href="#dasar">Dasar</a><a href="#sys">Modul sys</a><a href="#linear">Variabel linear</a><a href="#urutan">Urutan evaluasi</a><a href="#tipe">Tipe dan angka</a><a href="#daftar">Daftar</a><a href="#kontrol">Ekspresi</a><a href="#bawaan">Fungsi bawaan</a><a href="#contoh">Contoh</a><a href="#galat">Kode galat</a><a href="#versi">Riwayat versi</a></nav>
+
+<h2 id="dasar">1. Dasar</h2>
+<p>Program HeLang selalu dimulai dengan <code>pakai sys.</code> Tanpa baris itu program ditolak (SG601). Setelahnya program adalah rangkaian <i>kalimat</i>, dan setiap kalimat diakhiri titik. Hanya ada tiga jenis kalimat:</p>
+<table><tr><th>Kalimat</th><th>Fungsi</th></tr>
+<tr><td><code>pakai sys.</code></td><td>Memuat modul <code>sys</code>. Wajib, sekali, di awal</td></tr>
+<tr><td><code>sys.var("a_x", ekspresi).</code></td><td>Membuat variabel linear bernama <code>a_x</code></td></tr>
+<tr><td><code>sys.const("a_dua", ekspresi).</code></td><td>Membuat konstanta (baru di 1.4)</td></tr>
+<tr><td><code>sys.stdout(ekspresi).</code></td><td>Mencetak nilai dan baris baru (juga <code>sys.stdin()</code> sebagai kalimat)</td></tr>
+<tr><td><code>rumus f(a_p, t_q) :: ekspresi.</code></td><td>Mendefinisikan rumus. Boleh tanpa parameter: <code>rumus dua() :: 1 + 1.</code></td></tr></table>
+<p>Komentar diawali <code>~~</code> sampai akhir baris. Nama harus diawali huruf kecil. <code>pakai</code> dan <code>sys</code> adalah kata kunci, jadi tidak bisa dipakai sebagai nama. Teks ditulis dengan tanda kutip ganda dan mendukung <code>\n</code>, <code>\t</code>, <code>\"</code>, dan <code>\\</code>. Nilai logika adalah <code>benar</code> dan <code>salah</code>.</p>
+
+<h2 id="sys">2. Modul sys</h2>
+<p>Seluruh interaksi dengan dunia luar dan pembuatan variabel hanya lewat modul <code>sys</code> (berubah di 1.3).</p>
+<table><tr><th>Panggilan</th><th>Arti</th></tr>
+<tr><td><code>sys.stdout(x)</code></td><td>Mencetak <code>x</code> beserta baris baru dan mengembalikan <code>x</code>. Boleh dipakai di dalam ekspresi atau rumus</td></tr>
+<tr><td><code>sys.stdin()</code></td><td>Mengembalikan satu baris input sebagai teks, atau teks kosong jika input habis</td></tr>
+<tr><td><code>sys.var(key, value)</code></td><td>Membuat variabel. <code>key</code> harus <b>teks literal</b> berupa nama valid dengan awalan tipe, misalnya <code>"a_x"</code>. Hanya boleh sebagai kalimat atau di dalam <code>misal</code> (SG603 jika di tempat lain)</td></tr></table>
+<h3>sys.const (baru di 1.4)</h3>
+<p><code>sys.const(key, value)</code> membuat <b>konstanta</b> yang dibaca dengan <code>@nama</code>. Konstanta tidak dikonsumsi dan tidak punya batas nyawa, jadi bisa dibaca berkali-kali, termasuk dari dalam rumus. Syaratnya:</p>
+<ul><li>Hanya boleh sebagai kalimat tingkat atas, tidak di dalam rumus, <code>misal</code>, atau ekspresi (SG702).</li>
+<li>Harus didefinisikan sebelum dipakai. Membaca konstanta yang belum ada menghasilkan SG701.</li>
+<li>Key tetap berawalan tipe dan tidak boleh sama dengan nama variabel atau konstanta lain (SG102).</li>
+<li>Angka mentah tetap hanya 0 dan 1, jadi konstanta dibangun dari operasi: <code>sys.const("a_dua", 1 + 1).</code></li></ul>
+<p>Variabel dibaca lewat namanya, tanpa tanda kutip: <code>a_x</code> (konsumsi) atau <code>^a_x</code> (pinjam). Nilai <code>sys.stdout</code> yang dikembalikan membuat urutan cetak bisa diatur lewat evaluasi kanan ke kiri.</p>
+<p>Sintaks 1.2 yang dihapus: <code>&gt;&gt; ekspresi.</code>, <code>nama &lt;- ekspresi.</code>, <code>misal nama &lt;- e dalam ...</code>, dan <code>masuk()</code>. Semuanya menghasilkan SG602.</p>
+
+<h2 id="linear">3. Variabel linear</h2>
+<ul>
+<li><b>Konsumsi.</b> Membaca <code>a_x</code> secara polos mengonsumsinya. Membacanya lagi menghasilkan SG201.</li>
+<li><b>Pinjam.</b> <code>^a_x</code> membaca tanpa mengonsumsi. Tiap variabel hanya punya <b>2 nyawa</b>, jadi pinjam ketiga menghasilkan SG202. Meminjam setelah dikonsumsi juga SG201.</li>
+<li><b>Wajib habis.</b> Variabel yang belum dikonsumsi di akhir lingkupnya (program, rumus, atau blok <code>misal</code>) menghasilkan SG203.</li>
+<li><b>Buang.</b> <code>buang(a_x, nilai)</code> mengonsumsi a_x dan mengembalikan <code>nilai</code>.</li>
+<li><b>Tanpa shadowing.</b> Nama yang sedang aktif tidak boleh dipakai ulang (SG102).</li>
+<li><b>Tanpa tangkapan.</b> Rumus tidak bisa melihat variabel di luarnya. Nilai hanya masuk lewat parameter.</li></ul>
+
+<h2 id="urutan">4. Urutan evaluasi</h2>
+<p>Tidak ada prioritas operator. Ekspresi <code>a op b op c</code> dibaca sebagai <code>a op (b op c)</code>, dan <b>sisi kanan selalu dievaluasi lebih dulu</b>. Argumen rumus juga dievaluasi dari kanan ke kiri.</p>
+<pre><code>sys.stdout((1+1+1) - (1+1) - 1).   ~~ dihitung 3 - (2 - 1), hasil 2</code></pre>
+<p>Karena itu urutan menentukan apakah program valid. <code>a_x * ^a_x</code> berjalan: <code>^a_x</code> dipinjam dulu, lalu <code>a_x</code> dikonsumsi. <code>^a_x * a_x</code> gagal dengan SG201. Gunakan tanda kurung untuk mengelompokkan, misalnya <code>(^a_n % lima()) = 0</code>.</p>
+<p>Operator: <code>+ - * / %</code> (angka), <code>&lt; &gt; &lt;= &gt;= = !=</code> (perbandingan, <code>=</code> berarti sama dengan), <code>++</code> (gabung teks), <code>dan atau bukan</code> (logika). <code>dan</code> dan <code>atau</code> tidak melakukan short-circuit karena kedua sisi selalu dievaluasi.</p>
+
+<h2 id="tipe">5. Tipe dan angka</h2>
+<ul>
+<li>Empat tipe: angka, teks, logika, dan daftar (sejak 1.2).</li>
+<li><b>Awalan nama wajib:</b> <code>a_</code> untuk angka, <code>t_</code> untuk teks, <code>l_</code> untuk logika, dan <code>d_</code> untuk daftar. Berlaku untuk variabel, parameter, dan <code>misal</code> (SG501). Nama rumus bebas.</li>
+<li><b>Angka mentah hanya 0 dan 1</b> (SG401). Angka lain dibangun, misalnya <code>rumus lima() :: 1 + 1 + 1 + 1 + 1.</code></li>
+<li>Tidak ada konversi otomatis. Angka ke teks memakai <code>teks(x)</code>. Mencampur tipe menghasilkan SG301.</li></ul>
+
+<h2 id="daftar">6. Daftar (baru di 1.2)</h2>
+<p>Daftar ditulis dengan kurung siku: <code>[1, 1 + 1, 1 + 1 + 1]</code>. Elemennya dievaluasi dari kanan ke kiri. Daftar bersifat <b>linear</b> dan <b>tak dapat diubah</b>: setiap operasi mengembalikan daftar baru. Variabel daftar wajib berawalan <code>d_</code>.</p>
+<ul><li>Daftar tidak bisa dibandingkan dengan <code>=</code>. Pakai <code>kosong()</code> atau <code>ukuran()</code>.</li>
+<li>Memanggil <code>kepala</code> atau <code>ekor</code> pada daftar kosong menghasilkan SG304.</li>
+<li>Pola umum rekursi daftar: cek <code>kosong(^d_x)</code>, ambil <code>kepala(^d_x)</code>, lalu kurangi dengan <code>ekor(d_x)</code> pada langkah terakhir yang mengonsumsi daftar.</li></ul>
+<h2 id="kontrol">7. Ekspresi kontrol</h2>
+<p>Semua adalah ekspresi yang menghasilkan nilai. Tidak ada <code>while</code> atau <code>for</code>, jadi pengulangan dilakukan lewat rekursi.</p>
+<pre><code>jika kondisi maka ekspresiA lain ekspresiB      ~~ &quot;lain&quot; wajib
+misal sys.var(&quot;t_s&quot;, ekspresi) dalam badan             ~~ pengikatan lokal; t_s harus habis dikonsumsi di badan</code></pre>
+<p>Kondisi harus bertipe logika. Hanya cabang yang terpilih yang dievaluasi, dan <b>kedua cabang harus mengonsumsi variabel yang sama</b> bila tidak ingin kena SG203. Pakai <code>buang</code> untuk menyeimbangkan.</p>
+
+<h2 id="bawaan">8. Fungsi bawaan</h2>
+<p>Fungsi di luar modul <code>sys</code>. Untuk I/O dan variabel, lihat <a href="#sys">bagian 2</a>.</p>
+<table><tr><th>Rumus</th><th>Hasil</th></tr>
+<tr><td><code>teks(x)</code></td><td>Mengubah nilai menjadi teks (<code>benar</code>/<code>salah</code> untuk logika)</td></tr>
+<tr><td><code>angka(t)</code></td><td>Teks menjadi angka (SG303 jika gagal)</td></tr>
+<tr><td><code>akar(a)</code></td><td>Akar kuadrat</td></tr>
+<tr><td><code>bulat(a)</code></td><td>Pembulatan ke bawah</td></tr>
+<tr><td><code>panjang(t)</code></td><td>Jumlah karakter teks</td></tr>
+<tr><td><code>buang(x, nilai)</code></td><td>Mengonsumsi x dan mengembalikan nilai</td></tr>
+<tr><td><code>besar(t)</code>, <code>kecil(t)</code></td><td>Mengubah huruf teks menjadi kapital atau huruf kecil (baru di 1.4)</td></tr>
+<tr><td><code>potong(t, i, j)</code></td><td>Teks dari indeks i sampai sebelum j. Di luar jangkauan: SG305</td></tr>
+<tr><td><code>huruf(t, i)</code></td><td>Satu karakter pada indeks i</td></tr>
+<tr><td><code>cari(t, k)</code></td><td>Indeks kemunculan pertama k di t, atau -1 jika tidak ada</td></tr>
+<tr><td><code>pisah(t, sep)</code></td><td>Memecah teks menjadi daftar teks. Pemisah tidak boleh kosong</td></tr>
+<tr><td><code>rangkai(d, sep)</code></td><td>Menggabungkan daftar teks menjadi satu teks</td></tr>
+<tr><td><code>kosong(d)</code></td><td>Apakah daftar kosong (logika)</td></tr>
+<tr><td><code>ukuran(d)</code></td><td>Jumlah elemen</td></tr>
+<tr><td><code>kepala(d)</code></td><td>Elemen pertama</td></tr>
+<tr><td><code>ekor(d)</code></td><td>Daftar tanpa elemen pertama</td></tr>
+<tr><td><code>sambung(x, d)</code></td><td>Daftar baru dengan x di depan</td></tr>
+<tr><td><code>gabung(d1, d2)</code></td><td>Menyambung dua daftar</td></tr>
+<tr><td><code>balik(d)</code></td><td>Membalik urutan daftar</td></tr></table>
+
+<h2 id="contoh">9. Contoh</h2><h3>Dasar dan konstanta</h3><pre><code>pakai sys.
+
+~~ HeLang 1.4: konstanta dengan sys.const dibaca lewat @nama (tanpa batas)
+sys.const(&quot;a_dua&quot;, 1 + 1).
+sys.const(&quot;a_tujuh&quot;, (@a_dua * @a_dua * @a_dua) - 1).
+
+sys.stdout(&quot;Halo, dunia!&quot;).
+sys.stdout(@a_tujuh).
+sys.stdout(@a_tujuh * @a_tujuh).
+
+~~ variabel biasa tetap linear
+sys.var(&quot;a_x&quot;, @a_dua + 1).
+sys.stdout(a_x * ^a_x).
+</code></pre><h3>Fibonacci</h3><pre><code>pakai sys.
+
+sys.const(&quot;a_dua&quot;, 1 + 1).
+sys.const(&quot;a_lima&quot;, @a_dua + @a_dua + 1).
+sys.const(&quot;a_limabelas&quot;, @a_lima * (@a_dua + 1)).
+
+rumus fib(a_n) ::
+  jika ^a_n &lt; @a_dua maka a_n
+  lain fib(a_n - @a_dua) + fib(^a_n - 1).
+
+sys.stdout(&quot;fib(15) = &quot; ++ teks(fib(@a_limabelas))).
+</code></pre><h3>FizzBuzz rekursif</h3><pre><code>pakai sys.
+
+sys.const(&quot;a_tiga&quot;, 1 + 1 + 1).
+sys.const(&quot;a_lima&quot;, @a_tiga + 1 + 1).
+sys.const(&quot;a_limabelas&quot;, @a_lima * @a_tiga).
+
+rumus kata(a_n) ::
+  misal sys.var(&quot;t_s&quot;, teks(^a_n)) dalam
+  misal sys.var(&quot;a_m&quot;, a_n % @a_limabelas) dalam
+  jika ^a_m = 0 maka buang(a_m, buang(t_s, &quot;FizzBuzz&quot;))
+  lain jika (^a_m % @a_lima) = 0 maka buang(a_m, buang(t_s, &quot;Buzz&quot;))
+  lain jika (a_m % @a_tiga) = 0 maka buang(t_s, &quot;Fizz&quot;)
+  lain t_s.
+
+rumus deret(a_i, a_maks) ::
+  jika ^a_i &gt; ^a_maks maka buang(a_maks, buang(a_i, &quot;selesai&quot;))
+  lain misal sys.var(&quot;t_s&quot;, kata(^a_i)) dalam
+       misal sys.var(&quot;t_u&quot;, sys.stdout(t_s)) dalam
+       buang(t_u, deret(a_i + 1, a_maks)).
+
+sys.stdout(deret(1, @a_limabelas)).
+</code></pre><h3>Fungsi teks (1.4)</h3><pre><code>pakai sys.
+
+~~ HeLang 1.4: fungsi teks
+sys.const(&quot;a_dua&quot;, 1 + 1).
+
+sys.var(&quot;t_kal&quot;, &quot;belajar helang itu rumit&quot;).
+sys.var(&quot;d_kata&quot;, pisah(t_kal, &quot; &quot;)).
+sys.stdout(teks(^d_kata)).
+sys.stdout(teks(ukuran(^d_kata)) ++ &quot; kata&quot;).
+sys.stdout(besar(rangkai(balik(d_kata), &quot;-&quot;))).
+
+sys.var(&quot;t_x&quot;, &quot;HeLang&quot;).
+sys.stdout(kecil(^t_x)).
+sys.stdout(potong(t_x, 0, @a_dua)).
+sys.stdout(teks(cari(&quot;helang&quot;, &quot;lan&quot;))).
+</code></pre><h3>Daftar</h3><pre><code>pakai sys.
+
+~~ HeLang 1.3: daftar linear
+rumus dua() :: 1 + 1.
+rumus tiga() :: dua() + 1.
+rumus lima() :: dua() + tiga().
+
+rumus jumlah(d_x) ::
+  jika kosong(^d_x) maka buang(d_x, 0)
+  lain jumlah(ekor(d_x)) + kepala(^d_x).
+
+rumus d_isi() :: [lima(), dua(), tiga(), 1].
+
+sys.stdout(teks(d_isi())).
+sys.stdout(&quot;jumlah = &quot; ++ teks(jumlah(d_isi()))).
+sys.stdout(teks(balik(gabung(d_isi(), [0, 1])))).
+</code></pre><h3>Insertion sort</h3><pre><code>pakai sys.
+
+~~ Insertion sort dengan daftar linear dan 2 nyawa.
+rumus dua() :: 1 + 1.
+rumus tiga() :: dua() + 1.
+rumus lima() :: dua() + tiga().
+
+rumus sisip(a_v, d_x) ::
+  jika kosong(^d_x) maka sambung(a_v, d_x)
+  lain misal sys.var(&quot;a_h&quot;, kepala(^d_x)) dalam
+       jika ^a_v &lt;= ^a_h maka buang(a_h, sambung(a_v, d_x))
+       lain sambung(a_h, sisip(a_v, ekor(d_x))).
+
+rumus urut(d_x) ::
+  jika kosong(^d_x) maka d_x
+  lain misal sys.var(&quot;a_h&quot;, kepala(^d_x)) dalam sisip(a_h, urut(ekor(d_x))).
+
+sys.stdout(teks(urut([lima(), 1, tiga(), 0, dua(), lima() + 1]))).
+</code></pre><h3>Input</h3><pre><code>pakai sys.
+
+~~ Input lewat sys.stdin() (isi kolom Input di menu)
+sys.stdout(&quot;Siapa namamu?&quot;).
+sys.var(&quot;t_nama&quot;, sys.stdin()).
+sys.stdout(&quot;Halo, &quot; ++ t_nama ++ &quot;!&quot;).
+</code></pre><h3>Jejak galat (1.4)</h3><pre><code>pakai sys.
+
+~~ Error SG201 di dalam rumus: perhatikan jejak pemanggilan
+rumus kuadrat(a_n) :: a_n * a_n.
+rumus kali(a_n) :: kuadrat(a_n).
+
+sys.stdout(kali(1 + 1)).
+</code></pre><h2 id="galat">10. Kode galat</h2>
+<p>Galat yang terjadi di dalam rumus ikut menampilkan <b>jejak</b> pemanggilan (sejak 1.4), misalnya <code>jejak: kuadrat (baris 5) &larr; kali (baris 7) &larr; (utama)</code>. Jejak dipotong setelah 6 tingkat.</p>
+<table><tr><th>Kode</th><th>Arti</th></tr><tr><td><code>SG001</code></td><td>Kesalahan leksikal: teks tidak ditutup, karakter asing, atau nama diawali huruf besar</td></tr><tr><td><code>SG002</code></td><td>Kalimat tidak dikenal (bukan definisi rumus, cetak, maupun pengikatan)</td></tr><tr><td><code>SG003</code></td><td>Tanda baca yang diharapkan tidak ada, misalnya titik penutup kalimat</td></tr><tr><td><code>SG004</code></td><td>Ekspresi tidak valid</td></tr><tr><td><code>SG005</code></td><td>Kata kunci yang diharapkan tidak ada (maka, lain, dalam)</td></tr><tr><td><code>SG006</code></td><td>Diharapkan sebuah nama</td></tr><tr><td><code>SG101</code></td><td>Nama variabel atau rumus tidak ditemukan</td></tr><tr><td><code>SG102</code></td><td>Nama sudah dipakai (shadowing dilarang) atau parameter ganda</td></tr><tr><td><code>SG103</code></td><td>Jumlah argumen salah</td></tr><tr><td><code>SG201</code></td><td>Variabel sudah dikonsumsi lalu dibaca lagi</td></tr><tr><td><code>SG202</code></td><td>Nyawa pinjaman ^ habis (maksimal 2)</td></tr><tr><td><code>SG203</code></td><td>Variabel tidak dikonsumsi sampai akhir lingkup</td></tr><tr><td><code>SG301</code></td><td>Tipe tidak cocok</td></tr><tr><td><code>SG302</code></td><td>Pembagian dengan nol</td></tr><tr><td><code>SG303</code></td><td>Teks tidak bisa diubah menjadi angka</td></tr>
+<tr><td><code>SG601</code></td><td>Program tidak diawali <code>pakai sys.</code></td></tr>
+<tr><td><code>SG602</code></td><td>Memakai sintaks 1.2 yang sudah dihapus (<code>&gt;&gt;</code>, <code>&lt;-</code>, <code>masuk()</code>)</td></tr>
+<tr><td><code>SG603</code></td><td><code>sys.var</code> dipakai di luar kalimat atau <code>misal</code></td></tr>
+<tr><td><code>SG604</code></td><td>Key <code>sys.var</code> bukan teks literal yang valid</td></tr>
+<tr><td><code>SG605</code></td><td>Modul tidak dikenal, atau <code>pakai</code> dipakai lebih dari sekali</td></tr>
+<tr><td><code>SG606</code></td><td>Anggota <code>sys</code> tidak ada (hanya stdout, stdin, var)</td></tr>
+<tr><td><code>SG305</code></td><td>Indeks atau pemisah teks tidak valid (<code>potong</code>, <code>huruf</code>, <code>pisah</code>)</td></tr>
+<tr><td><code>SG701</code></td><td>Konstanta dibaca sebelum didefinisikan atau tidak ada</td></tr>
+<tr><td><code>SG702</code></td><td><code>sys.const</code> dipakai di luar kalimat tingkat atas</td></tr>
+<tr><td><code>SG304</code></td><td>kepala() atau ekor() pada daftar kosong</td></tr><tr><td><code>SG401</code></td><td>Angka mentah selain 0 dan 1</td></tr><tr><td><code>SG501</code></td><td>Awalan tipe nama salah (a_, t_, l_)</td></tr><tr><td><code>SG900</code></td><td>Batas langkah eksekusi terlampaui</td></tr><tr><td><code>SG901</code></td><td>Rekursi terlalu dalam (lebih dari 1500)</td></tr></table>
+<h2 id="versi">11. Riwayat versi</h2>
+<ul><li><b>1.4</b>: <code>sys.const</code> dan pembacaan <code>@nama</code>, tujuh fungsi teks (<code>besar kecil potong huruf cari pisah rangkai</code>), jejak pemanggilan pada galat, galat SG305, SG701, SG702. Compiler: ukuran huruf bisa diubah, tombol cepat <code>sys.const</code> dan <code>@</code>, contoh Teks dan Jejak.</li>
+<li><b>1.3</b>: sintaks diganti. <code>pakai sys.</code> wajib; output lewat <code>sys.stdout()</code>, input lewat <code>sys.stdin()</code>, variabel lewat <code>sys.var(key, value)</code>. <code>&gt;&gt;</code>, <code>&lt;-</code>, dan <code>masuk()</code> dihapus. <code>sys.stdout</code> kini boleh dipakai di dalam rumus. Galat SG601 sampai SG606.</li>
+<li><b>1.2</b>: tipe daftar dengan awalan <code>d_</code>, literal <code>[ ]</code>, tujuh fungsi daftar, galat SG304. Compiler mendapat tombol <code>[</code> <code>]</code>, unduh dan buka file <code>.hl</code>, serta contoh Daftar dan Urut.</li>
+<li><b>1.1</b>: 2 nyawa pinjaman, angka mentah hanya 0 dan 1, awalan tipe wajib.</li>
+<li><b>1.0</b>: variabel linear, evaluasi kanan ke kiri, tanpa perulangan.</li></ul>
+<p style="margin-top:40px"><a class="btn" href="helang-compiler/index.html">Coba di Compiler</a></p>
+</body></html>
